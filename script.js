@@ -215,7 +215,10 @@ async function initAuth(){
       AUTH.session = session; AUTH.user = session?.user || null;
       if(ev==='SIGNED_OUT' || (ev==='TOKEN_REFRESHED' && !session)){
         sessionStorage.removeItem('zorie_admin');
-        if((location.hash||'').startsWith('#admin')) router();
+        PROFILE.data = null;
+        const hash = location.hash || '';
+        if(hash.startsWith('#admin')) router();
+        else if(hash.startsWith('#account')) renderAccount();
       }
       updateAuthUI();
     });
@@ -279,7 +282,7 @@ function syncCartToProfile(immediate){
       }catch(e){ console.warn('cart sync failed', e); }
     }
   };
-  if(immediate){ save(); }
+  if(immediate){ return save(); }
   else { clearTimeout(cartSyncTimer); cartSyncTimer = setTimeout(save, 800); }
 }
 
@@ -357,84 +360,169 @@ function validatePassword(pw){
   return '';
 }
 
+/* Supabase returns a different message for every reason a sign-in can fail.
+   Showing one hard-coded "Incorrect email or password" for all of them makes
+   a rate-limit / unconfirmed-email / offline problem look like a wrong
+   password, so translate the real reason for the customer instead. */
+function authErrorMessage(error){
+  if(!error) return 'Sign-in failed. Please try again.';
+  const raw = String(error.message || '');
+  const all = (raw + ' ' + (error.code || '') + ' ' + (error.status || '')).toLowerCase();
+  if(/invalid login credentials/.test(all)) return 'Incorrect email or password.';
+  if(/email not confirmed/.test(all)) return 'Please confirm your email address first — check your inbox for the confirmation link.';
+  if(/user already registered|already been registered|already exists/.test(all)) return 'An account with this email already exists. Switch to Sign In and use your password.';
+  if(/too many requests|rate limit|429/.test(all)) return 'Too many sign-in attempts from this network. Please wait a minute, then try again.';
+  if(/bot|captcha|security check/.test(all)) return 'Sign-in was blocked by our security check. Please refresh the page and try again.';
+  if(/signups not allowed|signups? (is|are) disabled|403/.test(all)) return 'New accounts are temporarily unavailable. Please contact us.';
+  if(/fetch failed|failed to fetch|networkerror|network request failed|load failed/.test(all)) return 'Network problem — please check your connection and try again.';
+  return 'Sign-in failed: ' + (raw || 'unknown error');
+}
+
+function setAuthBusy(btn, busy, label){
+  if(!btn) return;
+  if(busy){
+    btn.dataset.label = btn.textContent;
+    btn.textContent = label || 'Please wait…';
+    btn.disabled = true;
+    btn.classList.add('opacity-60', 'cursor-not-allowed');
+  } else {
+    if(btn.dataset.label) btn.textContent = btn.dataset.label;
+    btn.disabled = false;
+    btn.classList.remove('opacity-60', 'cursor-not-allowed');
+  }
+}
+
 async function doSignUp(e){
-  e.preventDefault();
+  if(e) e.preventDefault();
   const err = document.getElementById('auth-err');
   const ok = msg =>{ if(err){ err.textContent=msg; err.className='text-xs mt-2 text-forest-ink'; } };
   const fail = msg =>{ if(err){ err.textContent=msg; err.className='text-xs mt-2 text-red-500'; } };
-  const full_name = document.getElementById('su-name').value.trim();
-  const email = (document.getElementById('su-email').value||'').trim().toLowerCase();
-  const phone = document.getElementById('su-phone').value.trim();
-  const pw = document.getElementById('su-pw').value;
+  const nameEl = document.getElementById('su-name');
+  const phoneEl = document.getElementById('su-phone');
+  const emailEl = document.getElementById('su-email');
+  const pwEl = document.getElementById('su-pw');
+  if(!nameEl || !phoneEl || !emailEl || !pwEl){ return false; }
+  const btn = document.getElementById('su-submit');
+  const full_name = nameEl.value.trim();
+  const email = (emailEl.value||'').trim().toLowerCase();
+  const phone = phoneEl.value.trim();
+  const pw = pwEl.value;
   if(!full_name){ fail('Please enter your full name.'); return false; }
   if(!phone){ fail('Please enter your phone number.'); return false; }
   const pwErr = validatePassword(pw);
   if(pwErr){ fail(pwErr); return false; }
-  if(sb){
-    const { data, error } = await sb.auth.signUp({
-      email, password: pw,
-      options: { data: { full_name, phone } }
-    });
-    if(error){ fail(error.message); return false; }
-    if(data.session){
-      AUTH.user = data.session.user; updateAuthUI();
+  if(btn && btn.disabled) return false;
+  setAuthBusy(btn, true, 'Creating…');
+  try{
+    if(sb){
+      const { data, error } = await sb.auth.signUp({
+        email, password: pw,
+        options: { data: { full_name, phone } }
+      });
+      if(error){
+        console.warn('sign-up failed:', error.status, error.code, error.message);
+        fail(authErrorMessage(error));
+        return false;
+      }
+      if(data.session && data.session.user){
+        AUTH.session = data.session; AUTH.user = data.session.user; updateAuthUI();
+        await restoreUserState();
+        routeAfterAuth();
+        setTimeout(()=>openModal('welcome-modal'), 150);
+      } else {
+        ok('Account created! Check your email to confirm, then sign in.');
+        renderAccount();
+      }
+    } else {
+      const users = ls.get('zorie_users', []);
+      if(users.some(u=>u.email===email)){ fail('An account with this email already exists. Sign in instead.'); return false; }
+      const salt = uid()+uid();
+      const hash = await hashPassword(pw + ':' + salt);
+      users.push({ email, full_name, phone, salt, hash, created_at: todayISO() });
+      ls.set('zorie_users', users);
+      ls.set('zorie_session', { email, full_name, phone });
+      AUTH.user = { email, full_name, phone };
+      updateAuthUI();
       await restoreUserState();
       routeAfterAuth();
       setTimeout(()=>openModal('welcome-modal'), 150);
-    } else {
-      ok('Account created! Check your email to confirm, then sign in.');
-      renderAccount();
     }
-  } else {
-    const users = ls.get('zorie_users', []);
-    if(users.some(u=>u.email===email)){ fail('An account with this email already exists. Sign in instead.'); return false; }
-    const salt = uid()+uid();
-    const hash = await hashPassword(pw + ':' + salt);
-    users.push({ email, full_name, phone, salt, hash, created_at: todayISO() });
-    ls.set('zorie_users', users);
-    ls.set('zorie_session', { email, full_name, phone });
-    AUTH.user = { email, full_name, phone };
-    updateAuthUI();
-    await restoreUserState();
-    routeAfterAuth();
-    setTimeout(()=>openModal('welcome-modal'), 150);
+  }catch(ex){
+    console.warn('sign-up threw:', ex);
+    fail(authErrorMessage(ex));
+  }finally{
+    setAuthBusy(btn, false);
   }
   return false;
 }
 
 async function doSignIn(e){
-  e.preventDefault();
+  if(e) e.preventDefault();
   const err = document.getElementById('auth-err');
   const fail = msg =>{ if(err){ err.textContent=msg; err.className='text-xs mt-2 text-red-500'; } };
-  const email = (document.getElementById('si-email').value||'').trim().toLowerCase();
-  const pw = document.getElementById('si-pw').value;
+  const btn = document.getElementById('si-submit');
+  const emailEl = document.getElementById('si-email');
+  const pwEl = document.getElementById('si-pw');
+  /* The account panel is re-rendered on sign-out and on auth-state changes.
+     If a stale render swapped it out from under the customer, bail out
+     quietly instead of throwing and leaving the form unresponsive. */
+  if(!emailEl || !pwEl){ return false; }
+  const email = (emailEl.value||'').trim().toLowerCase();
+  const pw = pwEl.value;
   if(!email || !pw){ fail('Please enter your email and password.'); return false; }
-  if(sb){
-    const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
-    if(error){ fail('Incorrect email or password.'); return false; }
-    AUTH.user = data.user; updateAuthUI();
-    await restoreUserState();
-    routeAfterAuth();
-  } else {
-    const users = ls.get('zorie_users', []);
-    const u = users.find(x=>x.email===email);
-    if(!u){ fail('No account found with that email.'); return false; }
-    const hash = await hashPassword(pw + ':' + u.salt);
-    if(hash !== u.hash){ fail('Incorrect password.'); return false; }
-    ls.set('zorie_session', { email: u.email, full_name: u.full_name, phone: u.phone });
-    AUTH.user = { email: u.email, full_name: u.full_name, phone: u.phone };
-    updateAuthUI();
-    await restoreUserState();
-    routeAfterAuth();
+  if(btn && btn.disabled) return false;
+  setAuthBusy(btn, true, 'Signing in…');
+  try{
+    if(sb){
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: pw });
+      if(error){
+        console.warn('sign-in failed:', error.status, error.code, error.message);
+        fail(authErrorMessage(error));
+        return false;
+      }
+      if(!data || !data.user){
+        fail('Sign-in failed: no session was returned. Please try again.');
+        return false;
+      }
+      AUTH.session = data.session; AUTH.user = data.user; updateAuthUI();
+      await restoreUserState();
+      routeAfterAuth();
+    } else {
+      const users = ls.get('zorie_users', []);
+      const u = users.find(x=>x.email===email);
+      if(!u){ fail('No account found with that email.'); return false; }
+      const hash = await hashPassword(pw + ':' + u.salt);
+      if(hash !== u.hash){ fail('Incorrect password.'); return false; }
+      ls.set('zorie_session', { email: u.email, full_name: u.full_name, phone: u.phone });
+      AUTH.user = { email: u.email, full_name: u.full_name, phone: u.phone };
+      updateAuthUI();
+      await restoreUserState();
+      routeAfterAuth();
+    }
+  }catch(ex){
+    console.warn('sign-in threw:', ex);
+    fail(authErrorMessage(ex));
+  }finally{
+    setAuthBusy(btn, false);
   }
   return false;
 }
 
 async function signOut(){
-  syncCartToProfile(true);
-  if(sb){ await sb.auth.signOut(); }
-  else { ls.set('zorie_session', null); }
-  AUTH.user = null; PROFILE.data = null; updateAuthUI();
+  const btn = document.getElementById('so-btn');
+  setAuthBusy(btn, true, 'Signing out…');
+  /* Flush the cart before the token is revoked, otherwise the upsert races
+     the sign-out and the customer's saved bag is lost. */
+  try{ await syncCartToProfile(true); }catch(e){ console.warn('cart flush on sign-out failed', e); }
+  try{
+    /* scope:'local' only ends the session in this browser. The default
+       ('global') revokes every refresh token for the account, which also
+       signs the customer out on their phone. */
+    if(sb) await sb.auth.signOut({ scope:'local' });
+    else ls.set('zorie_session', null);
+  }catch(e){ console.warn('sign out failed', e); }
+  AUTH.user = null; AUTH.session = null; PROFILE.data = null;
+  updateAuthUI();
   renderAccount();
 }
 
@@ -472,7 +560,7 @@ function signInFormHTML(){
     <label>Password</label>
     ${passwordFieldHTML('si-pw', 'required autocomplete="current-password"')}
     <div id="auth-err" class="text-xs mt-2"></div>
-    <button class="btn btn-forest w-full mt-4">Sign In</button>
+    <button id="si-submit" class="btn btn-forest w-full mt-4">Sign In</button>
   </form>
   <div class="text-center mt-6 text-sm">
     <span class="text-muted-strong">New here?</span>
@@ -493,7 +581,7 @@ function signUpFormHTML(){
     ${passwordFieldHTML('su-pw', 'required autocomplete="new-password" aria-describedby="su-pw-hint"')}
     <p class="text-[11px] text-muted mt-1" id="su-pw-hint">Must start with a special character (!, @, #, $, %, ^, &, *) and be at least 6 characters.</p>
     <div id="auth-err" class="text-xs mt-2"></div>
-    <button class="btn btn-forest w-full mt-4">Create Account</button>
+    <button id="su-submit" class="btn btn-forest w-full mt-4">Create Account</button>
   </form>
   <div class="text-center mt-6 text-sm">
     <span class="text-muted-strong">Already have an account?</span>
@@ -530,7 +618,13 @@ function orderStatusBadge(s){
   return `<span class="inline-block ${cls} px-2 py-0.5 rounded-full text-[10px] font-semibold">${s||'Being Handcrafted'}</span>`;
 }
 
+/* Every render pass claims a ticket. renderAccount() awaits the network for
+   the order list, so a slower pass can finish after a newer one (e.g. the
+   customer hits Sign Out while the signed-in view is still loading) and
+   overwrite it with stale markup. The ticket makes the last call win. */
+let accountRenderTicket = 0;
 async function renderAccount(){
+  const ticket = ++accountRenderTicket;
   const app = document.getElementById('app');
   const me = currentUser();
   if(!me){
@@ -550,6 +644,7 @@ async function renderAccount(){
   }
   app.innerHTML = `<div class="text-center py-28"><div class="mx-auto mb-5 w-8 h-8 border-2 border-edge border-t-gold rounded-full animate-spin"></div><p class="text-sm text-muted">Loading your account…</p></div>`;
   const orders = await myOrders();
+  if(ticket !== accountRenderTicket) return;
   const name = profileName(me);
   const email = (me.email || profileEmail(me));
   const phone = (me.user_metadata||{}).phone || me.phone || '—';
@@ -560,7 +655,7 @@ async function renderAccount(){
         <h1 class="serif text-3xl">Hello, ${name.split(' ')[0]}</h1>
         <p class="text-sm text-muted mt-1">${email} · ${phone}</p>
       </div>
-      <button onclick="signOut()" class="btn btn-outline btn-sm">Sign Out</button>
+      <button id="so-btn" onclick="signOut()" class="btn btn-outline btn-sm">Sign Out</button>
     </div>
     <div class="text-xs tracking-wideish uppercase text-gold mb-3">My Orders (${orders.length})</div>
     ${orders.length===0 ? `
@@ -842,6 +937,7 @@ function setMeta(meta){
 }
 
 function router(){
+  accountRenderTicket++;
   closeAllOverlays();
   stopOrderPoll();
   const {route, params} = parseHash();
