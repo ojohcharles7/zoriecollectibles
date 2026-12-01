@@ -31,8 +31,8 @@ export default async function PolicyPage({ params }: { params: Params }) {
     .join(", ");
   const freeDeliveryLine =
     settings.freeDeliveryThreshold > 0
-      ? ` Orders from ${naira(settings.freeDeliveryThreshold)} get free delivery.`
-      : " Delivery is free on every order.";
+      ? ` Home delivery is free from ${naira(settings.freeDeliveryThreshold)}; pickup fees are always charged.`
+      : " Home delivery is free on every order; pickup fees are always charged.";
   const sections = policy.sections.map((section) => {
     if (page !== "shipping" || section.heading !== "Delivery") return section;
     return {

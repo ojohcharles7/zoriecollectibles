@@ -1,6 +1,7 @@
 import { getDiscounts, getProducts } from "./catalog";
+import { deliveryFee, findDeliveryMethod } from "./delivery";
 import { getStoreSettings } from "./settings";
-import type { CheckoutInput, DeliveryMethod, OrderItem, StoreDeliverySettings } from "./types";
+import type { CheckoutInput, OrderItem } from "./types";
 
 export class OrderValidationError extends Error {
   status = 400;
@@ -8,29 +9,6 @@ export class OrderValidationError extends Error {
     super(message);
     this.name = "OrderValidationError";
   }
-}
-
-export function findDeliveryMethod(
-  settings: StoreDeliverySettings,
-  label: string,
-): DeliveryMethod | null {
-  const wanted = String(label || "").trim().toLowerCase();
-  const enabled = settings.deliveryMethods.filter((method) => method.enabled);
-  return (
-    enabled.find((method) => method.label.toLowerCase() === wanted) ??
-    enabled[0] ??
-    null
-  );
-}
-
-export function deliveryFee(
-  subtotal: number,
-  method: string,
-  settings: StoreDeliverySettings,
-) {
-  if (!settings.deliveryEnabled || subtotal === 0) return 0;
-  if (subtotal >= settings.freeDeliveryThreshold) return 0;
-  return findDeliveryMethod(settings, method)?.fee ?? 0;
 }
 
 export type PricedOrder = {
@@ -85,11 +63,7 @@ export async function priceOrder(input: CheckoutInput): Promise<PricedOrder> {
 
   const discount = Math.round((subtotal * discountPct) / 100);
   const settings = await getStoreSettings();
-  const chosen = String(input.customer.method || "").trim().toLowerCase();
-  const validMethod = settings.deliveryMethods.some(
-    (method) => method.enabled && method.label.toLowerCase() === chosen,
-  );
-  if (!validMethod) {
+  if (!findDeliveryMethod(settings, input.customer.method)) {
     throw new OrderValidationError("Please choose a valid delivery method.");
   }
   const delivery = deliveryFee(subtotal, input.customer.method, settings);

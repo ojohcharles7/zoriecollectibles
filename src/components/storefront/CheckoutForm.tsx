@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Check, Lock, ShoppingBag, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { useCart, cartSubtotal } from "@/lib/cart-store";
+import { deliveryFee, isHomeDelivery } from "@/lib/delivery";
 import { OPAY } from "@/lib/config";
 import { naira } from "@/lib/format";
 import { fallbackImage } from "@/lib/image-fallback";
@@ -18,15 +19,6 @@ type Props = {
   profile: { address: string; city: string; delivery_method: string } | null;
   deliverySettings: StoreDeliverySettings;
 };
-
-function deliveryFee(subtotal: number, method: string, settings: StoreDeliverySettings) {
-  if (!settings.deliveryEnabled || subtotal === 0) return 0;
-  if (subtotal >= settings.freeDeliveryThreshold) return 0;
-  const match = settings.deliveryMethods.find(
-    (option) => option.enabled && option.label === method,
-  );
-  return match?.fee ?? 0;
-}
 
 export function CheckoutForm({ user, profile, deliverySettings }: Props) {
   const router = useRouter();
@@ -52,7 +44,7 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
   const subtotal = cartSubtotal(items);
   const discountAmount = discount ? Math.round((subtotal * discount.pct) / 100) : 0;
   const delivery = deliveryFee(subtotal, method, deliverySettings);
-  const deliveryIsFree =
+  const homeDeliveryFree =
     !deliverySettings.deliveryEnabled || subtotal >= deliverySettings.freeDeliveryThreshold;
   const total = subtotal - discountAmount + delivery;
 
@@ -182,7 +174,11 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
                     enabledMethods.map((option) => (
                       <option key={option.label} value={option.label}>
                         {option.label} —{" "}
-                        {deliveryIsFree || option.fee <= 0 ? "Free" : naira(option.fee)}
+                        {option.fee <= 0 ||
+                        !deliverySettings.deliveryEnabled ||
+                        (isHomeDelivery(option.label) && homeDeliveryFree)
+                          ? "Free"
+                          : naira(option.fee)}
                       </option>
                     ))
                   ) : (

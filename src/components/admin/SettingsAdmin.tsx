@@ -294,7 +294,8 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
                 ) : (
                   "no delivery methods"
                 )}
-                . Orders from {naira(threshold)} get free delivery.
+                . Orders from {naira(threshold)} get free home delivery; pickup fees are always
+                charged.
               </>
             ) : (
               <>Delivery is currently free on every order, regardless of method or order value.</>
