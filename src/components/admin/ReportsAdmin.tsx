@@ -175,6 +175,7 @@ export function ReportsAdmin({ orders, products }: { orders: Order[]; products: 
               <th>Date</th>
               <th>Order</th>
               <th>Customer</th>
+              <th>Method</th>
               <th>Payment</th>
               <th>Total</th>
               <th>Status</th>
@@ -186,6 +187,12 @@ export function ReportsAdmin({ orders, products }: { orders: Order[]; products: 
                 <td>{formatDate(order.date)}</td>
                 <td data-label="Order">{order.id}</td>
                 <td data-label="Customer">{order.customer?.name || "—"}</td>
+                <td data-label="Method">
+                  <div>{order.customer?.method || "—"}</div>
+                  <span className="text-xs text-muted-strong">
+                    {Number(order.delivery) > 0 ? naira(order.delivery) : "Free"}
+                  </span>
+                </td>
                 <td data-label="Payment">{order.paymethod || "—"}</td>
                 <td data-label="Total">{naira(order.total)}</td>
                 <td data-label="Status">{order.status}</td>
@@ -193,7 +200,7 @@ export function ReportsAdmin({ orders, products }: { orders: Order[]; products: 
             ))}
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center text-muted-strong py-8">No orders in this period.</td>
+                <td colSpan={7} className="text-center text-muted-strong py-8">No orders in this period.</td>
               </tr>
             ) : null}
           </tbody>

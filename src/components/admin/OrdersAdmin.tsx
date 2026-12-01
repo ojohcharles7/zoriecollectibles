@@ -35,11 +35,12 @@ export function OrdersAdmin({ orders }: { orders: Order[] }) {
     <>
       <h2 className="serif text-2xl mb-6">Orders</h2>
       <div className="overflow-x-auto">
-        <table className="admin-table w-full min-w-[640px] responsive">
+        <table className="admin-table w-full min-w-[760px] responsive">
           <thead>
             <tr>
               <th>Order</th>
               <th>Customer</th>
+              <th>Delivery Method</th>
               <th>Total</th>
               <th>Status</th>
               <th>Date</th>
@@ -54,6 +55,12 @@ export function OrdersAdmin({ orders }: { orders: Order[] }) {
                   {order.customer?.name || "—"}
                   <br />
                   <span className="text-xs text-muted-strong">{order.customer?.email || ""}</span>
+                </td>
+                <td data-label="Delivery Method">
+                  <div>{order.customer?.method || "—"}</div>
+                  <span className="text-xs text-muted-strong">
+                    {Number(order.delivery) > 0 ? naira(order.delivery) : "Free"}
+                  </span>
                 </td>
                 <td data-label="Total">{naira(order.total)}</td>
                 <td data-label="Status">
@@ -78,7 +85,7 @@ export function OrdersAdmin({ orders }: { orders: Order[] }) {
             ))}
             {orders.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center text-muted-strong py-8">No orders yet.</td>
+                <td colSpan={7} className="text-center text-muted-strong py-8">No orders yet.</td>
               </tr>
             ) : null}
           </tbody>

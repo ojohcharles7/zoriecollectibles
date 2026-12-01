@@ -25,12 +25,20 @@ export default async function PolicyPage({ params }: { params: Params }) {
   if (!policy) notFound();
 
   const settings = await getStoreSettings();
+  const methodFees = settings.deliveryMethods
+    .filter((method) => method.enabled)
+    .map((method) => `${method.label} ${naira(method.fee)}`)
+    .join(", ");
+  const freeDeliveryLine =
+    settings.freeDeliveryThreshold > 0
+      ? ` Orders from ${naira(settings.freeDeliveryThreshold)} get free delivery.`
+      : " Delivery is free on every order.";
   const sections = policy.sections.map((section) => {
     if (page !== "shipping" || section.heading !== "Delivery") return section;
     return {
       ...section,
       body: settings.deliveryEnabled
-        ? `We deliver nationwide across Nigeria. Orders ship within 2–4 business days of confirmation. Home delivery costs ${naira(settings.homeDeliveryFee)} and pickup at any of our locations costs ${naira(settings.pickupFee)}. Orders from ${naira(settings.freeDeliveryThreshold)} get free delivery.`
+        ? `We deliver nationwide across Nigeria. Orders ship within 2–4 business days of confirmation. Delivery options: ${methodFees || "standard delivery"}.${freeDeliveryLine}`
         : "We deliver nationwide across Nigeria. Orders ship within 2–4 business days of confirmation, and delivery is free on every order.",
     };
   });

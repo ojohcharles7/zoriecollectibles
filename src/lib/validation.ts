@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ORDER_STATUSES, DELIVERY_METHODS } from "./constants";
+import { ORDER_STATUSES } from "./constants";
 import { phoneDigits } from "./format";
 
 export const emailSchema = z.string().trim().toLowerCase().email().max(200);
@@ -61,10 +61,26 @@ export const discountSchema = z.object({
 
 const feeSchema = z.coerce.number().int().min(0).max(10_000_000);
 
+const deliveryMethodSchema = z.object({
+  label: z.string().trim().min(2).max(60),
+  fee: feeSchema,
+  enabled: z.boolean(),
+});
+
 export const storeSettingsSchema = z.object({
   deliveryEnabled: z.boolean(),
-  homeDeliveryFee: feeSchema,
-  pickupFee: feeSchema,
+  deliveryMethods: z
+    .array(deliveryMethodSchema)
+    .min(1)
+    .max(30)
+    .refine(
+      (methods) =>
+        new Set(methods.map((method) => method.label.toLowerCase())).size === methods.length,
+      { message: "Delivery method names must be unique." },
+    )
+    .refine((methods) => methods.some((method) => method.enabled), {
+      message: "Turn on at least one delivery method.",
+    }),
   freeDeliveryThreshold: feeSchema,
   whatsapp: z
     .string()
@@ -83,5 +99,3 @@ export const statusSchema = z.object({
   id: z.string().trim().min(1).max(60),
   status: z.enum(ORDER_STATUSES as [string, ...string[]]),
 });
-
-export const deliveryMethods = DELIVERY_METHODS;

@@ -2,16 +2,48 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin, MessageCircle, Phone, Save, Truck } from "lucide-react";
+import { MapPin, MessageCircle, Phone, Plus, Save, Trash2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { naira, phoneDigits } from "@/lib/format";
-import type { StoreSettings } from "@/lib/types";
+import type { DeliveryMethod, StoreSettings } from "@/lib/types";
+
+type MethodDraft = { label: string; fee: string; enabled: boolean };
+
+function toDrafts(methods: DeliveryMethod[]): MethodDraft[] {
+  return methods.map((method) => ({
+    label: method.label,
+    fee: String(method.fee),
+    enabled: method.enabled,
+  }));
+}
+
+function fromDrafts(methods: MethodDraft[]): DeliveryMethod[] {
+  return methods.map((method) => ({
+    label: method.label.trim(),
+    fee: Number(method.fee) || 0,
+    enabled: method.enabled,
+  }));
+}
+
+function validateMethods(methods: DeliveryMethod[]): string | null {
+  if (!methods.length) return "Add at least one delivery method.";
+  if (methods.some((method) => method.label.length < 2)) {
+    return "Give every delivery method a name.";
+  }
+  const names = methods.map((method) => method.label.toLowerCase());
+  if (new Set(names).size !== names.length) {
+    return "Delivery method names must be unique.";
+  }
+  if (!methods.some((method) => method.enabled)) {
+    return "Turn on at least one delivery method.";
+  }
+  return null;
+}
 
 export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
   const router = useRouter();
   const [deliveryEnabled, setDeliveryEnabled] = useState(settings.deliveryEnabled);
-  const [homeFee, setHomeFee] = useState(String(settings.homeDeliveryFee));
-  const [pickupFee, setPickupFee] = useState(String(settings.pickupFee));
+  const [methods, setMethods] = useState<MethodDraft[]>(() => toDrafts(settings.deliveryMethods));
   const [freeThreshold, setFreeThreshold] = useState(String(settings.freeDeliveryThreshold));
   const [whatsapp, setWhatsapp] = useState(settings.whatsapp);
   const [phone, setPhone] = useState(settings.phone);
@@ -20,13 +52,12 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
   const [savingDelivery, setSavingDelivery] = useState(false);
 
   const whatsappDigits = phoneDigits(whatsapp);
-  const home = Number(homeFee) || 0;
-  const pickup = Number(pickupFee) || 0;
   const threshold = Number(freeThreshold) || 0;
+  const deliveryMethods = fromDrafts(methods);
+  const enabledMethods = deliveryMethods.filter((method) => method.enabled);
   const dirty =
     deliveryEnabled !== settings.deliveryEnabled ||
-    Number(homeFee) !== settings.homeDeliveryFee ||
-    Number(pickupFee) !== settings.pickupFee ||
+    JSON.stringify(deliveryMethods) !== JSON.stringify(settings.deliveryMethods) ||
     Number(freeThreshold) !== settings.freeDeliveryThreshold ||
     phoneDigits(whatsapp) !== settings.whatsapp ||
     phone !== settings.phone ||
@@ -34,22 +65,39 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
 
   function applySettings(next: StoreSettings) {
     setDeliveryEnabled(next.deliveryEnabled);
-    setHomeFee(String(next.homeDeliveryFee));
-    setPickupFee(String(next.pickupFee));
+    setMethods(toDrafts(next.deliveryMethods));
     setFreeThreshold(String(next.freeDeliveryThreshold));
     setWhatsapp(next.whatsapp);
     setPhone(next.phone);
     setAddress(next.address);
   }
 
+  function updateMethod(index: number, patch: Partial<MethodDraft>) {
+    setMethods((current) =>
+      current.map((method, position) =>
+        position === index ? { ...method, ...patch } : method,
+      ),
+    );
+  }
+
+  function addMethod() {
+    setMethods((current) => [...current, { label: "", fee: "0", enabled: true }]);
+  }
+
+  function removeMethod(index: number) {
+    setMethods((current) => current.filter((_, position) => position !== index));
+  }
+
   async function sendSettings(enabled: boolean) {
+    const invalid = validateMethods(fromDrafts(methods));
+    if (invalid) throw new Error(invalid);
+
     const response = await fetch("/api/admin/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         deliveryEnabled: enabled,
-        homeDeliveryFee: Number(homeFee) || 0,
-        pickupFee: Number(pickupFee) || 0,
+        deliveryMethods: fromDrafts(methods),
         freeDeliveryThreshold: Number(freeThreshold) || 0,
         whatsapp,
         phone,
@@ -114,7 +162,7 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
               <div>
                 <h3 className="text-base font-medium text-forest-ink">Delivery Charges</h3>
                 <p className="mt-1 text-xs text-muted-strong">
-                  Turn charges on or off, then set the fees used at checkout. The switch saves
+                  Turn charges on or off, then manage the fees used at checkout. The switch saves
                   immediately.
                 </p>
               </div>
@@ -143,53 +191,110 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
             </button>
           </div>
 
-          <div className={`grid gap-4 sm:grid-cols-3 ${deliveryEnabled ? "" : "opacity-60"}`}>
+          <div className="max-w-xs">
+            <label htmlFor="settings-free-threshold">Free delivery from (₦)</label>
+            <input
+              id="settings-free-threshold"
+              type="number"
+              min={0}
+              step={1000}
+              value={freeThreshold}
+              onChange={(event) => setFreeThreshold(event.target.value)}
+              disabled={!deliveryEnabled}
+              inputMode="numeric"
+            />
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <label htmlFor="settings-home-fee">Home delivery (₦)</label>
-              <input
-                id="settings-home-fee"
-                type="number"
-                min={0}
-                step={100}
-                value={homeFee}
-                onChange={(event) => setHomeFee(event.target.value)}
-                disabled={!deliveryEnabled}
-                inputMode="numeric"
-              />
+              <h4 className="text-sm font-medium text-forest-ink">Delivery Methods</h4>
+              <p className="mt-0.5 text-[11px] text-muted-strong">
+                Shown in the checkout dropdown with their fee. Names must be unique.
+              </p>
             </div>
-            <div>
-              <label htmlFor="settings-pickup-fee">Store pickup (₦)</label>
-              <input
-                id="settings-pickup-fee"
-                type="number"
-                min={0}
-                step={100}
-                value={pickupFee}
-                onChange={(event) => setPickupFee(event.target.value)}
-                disabled={!deliveryEnabled}
-                inputMode="numeric"
-              />
-            </div>
-            <div>
-              <label htmlFor="settings-free-threshold">Free delivery from (₦)</label>
-              <input
-                id="settings-free-threshold"
-                type="number"
-                min={0}
-                step={1000}
-                value={freeThreshold}
-                onChange={(event) => setFreeThreshold(event.target.value)}
-                disabled={!deliveryEnabled}
-                inputMode="numeric"
-              />
-            </div>
+            <button type="button" onClick={addMethod} className="btn btn-outline btn-xs">
+              <Plus size={13} /> Add method
+            </button>
+          </div>
+
+          <div className="mt-3 space-y-2">
+            {methods.map((entry, index) => (
+              <div
+                key={index}
+                className="grid gap-2 rounded-xl border border-edge-soft bg-surface-soft/40 p-2.5 sm:grid-cols-[auto_minmax(0,1fr)_8rem_auto] sm:items-center"
+              >
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={entry.enabled}
+                  aria-label={`${entry.enabled ? "Disable" : "Enable"} ${
+                    entry.label || "delivery method"
+                  }`}
+                  onClick={() => updateMethod(index, { enabled: !entry.enabled })}
+                  className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2 text-[10px] font-medium uppercase tracking-[0.08em] transition ${
+                    entry.enabled
+                      ? "border-forest/30 bg-forest/5 text-forest-ink"
+                      : "border-edge bg-surface text-muted"
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${entry.enabled ? "bg-forest" : "bg-muted"}`}
+                  />
+                  {entry.enabled ? "On" : "Off"}
+                </button>
+                <div>
+                  <label className="sr-only" htmlFor={`settings-method-label-${index}`}>
+                    Delivery method name
+                  </label>
+                  <input
+                    id={`settings-method-label-${index}`}
+                    value={entry.label}
+                    onChange={(event) => updateMethod(index, { label: event.target.value })}
+                    placeholder="Pickup — City"
+                    maxLength={60}
+                    autoComplete="off"
+                  />
+                </div>
+                <div>
+                  <label className="sr-only" htmlFor={`settings-method-fee-${index}`}>
+                    {entry.label || "Delivery method"} fee (₦)
+                  </label>
+                  <input
+                    id={`settings-method-fee-${index}`}
+                    type="number"
+                    min={0}
+                    step={100}
+                    value={entry.fee}
+                    onChange={(event) => updateMethod(index, { fee: event.target.value })}
+                    placeholder="Fee (₦)"
+                    inputMode="numeric"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeMethod(index)}
+                  disabled={methods.length <= 1}
+                  aria-label={`Remove ${entry.label || "delivery method"}`}
+                  className="inline-flex h-9 w-9 items-center justify-center justify-self-end rounded-lg border border-edge text-muted-strong transition hover:border-red-300 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Trash2 size={15} />
+                </button>
+              </div>
+            ))}
           </div>
 
           <div className="mt-4 rounded-lg bg-surface-soft/70 px-3 py-2.5 text-[11px] leading-relaxed text-muted-strong">
             {deliveryEnabled ? (
               <>
-                Checkout charges {naira(home)} for home delivery and {naira(pickup)} for pickup.
-                Orders from {naira(threshold)} get free delivery.
+                Checkout charges{" "}
+                {enabledMethods.length ? (
+                  enabledMethods
+                    .map((method) => `${method.label} ${method.fee > 0 ? naira(method.fee) : "free"}`)
+                    .join(" · ")
+                ) : (
+                  "no delivery methods"
+                )}
+                . Orders from {naira(threshold)} get free delivery.
               </>
             ) : (
               <>Delivery is currently free on every order, regardless of method or order value.</>

@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { Check, Lock, ShoppingBag, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { useCart, cartSubtotal } from "@/lib/cart-store";
-import { DELIVERY_METHODS } from "@/lib/constants";
 import { OPAY } from "@/lib/config";
 import { naira } from "@/lib/format";
 import { fallbackImage } from "@/lib/image-fallback";
@@ -23,20 +22,28 @@ type Props = {
 function deliveryFee(subtotal: number, method: string, settings: StoreDeliverySettings) {
   if (!settings.deliveryEnabled || subtotal === 0) return 0;
   if (subtotal >= settings.freeDeliveryThreshold) return 0;
-  return method.startsWith("Home Delivery") ? settings.homeDeliveryFee : settings.pickupFee;
+  const match = settings.deliveryMethods.find(
+    (option) => option.enabled && option.label === method,
+  );
+  return match?.fee ?? 0;
 }
 
 export function CheckoutForm({ user, profile, deliverySettings }: Props) {
   const router = useRouter();
   const items = useCart((s) => s.items);
   const clear = useCart((s) => s.clear);
+  const enabledMethods = deliverySettings.deliveryMethods.filter((option) => option.enabled);
 
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone);
   const [email, setEmail] = useState(user.email);
   const [address, setAddress] = useState(profile?.address || "");
   const [city, setCity] = useState(profile?.city || "");
-  const [method, setMethod] = useState(profile?.delivery_method || "Home Delivery");
+  const [method, setMethod] = useState(() => {
+    const saved = profile?.delivery_method;
+    if (saved && enabledMethods.some((option) => option.label === saved)) return saved;
+    return enabledMethods[0]?.label || "";
+  });
   const [discount, setDiscount] = useState<Discount | null>(null);
   const [discountInput, setDiscountInput] = useState("");
   const [discountMessage, setDiscountMessage] = useState("");
@@ -45,6 +52,8 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
   const subtotal = cartSubtotal(items);
   const discountAmount = discount ? Math.round((subtotal * discount.pct) / 100) : 0;
   const delivery = deliveryFee(subtotal, method, deliverySettings);
+  const deliveryIsFree =
+    !deliverySettings.deliveryEnabled || subtotal >= deliverySettings.freeDeliveryThreshold;
   const total = subtotal - discountAmount + delivery;
 
   if (items.length === 0) {
@@ -169,9 +178,16 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
               <div>
                 <label htmlFor="co-method">Delivery Method</label>
                 <select id="co-method" value={method} onChange={(e) => setMethod(e.target.value)}>
-                  {DELIVERY_METHODS.map((option) => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
+                  {enabledMethods.length ? (
+                    enabledMethods.map((option) => (
+                      <option key={option.label} value={option.label}>
+                        {option.label} —{" "}
+                        {deliveryIsFree || option.fee <= 0 ? "Free" : naira(option.fee)}
+                      </option>
+                    ))
+                  ) : (
+                    <option value="">No delivery methods available</option>
+                  )}
                 </select>
               </div>
             </div>

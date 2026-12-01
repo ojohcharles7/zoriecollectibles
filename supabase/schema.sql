@@ -50,6 +50,16 @@ create table if not exists public.store_settings (
   delivery_enabled        boolean not null default true,
   home_delivery_fee       integer not null default 10000,
   pickup_fee              integer not null default 4000,
+  delivery_methods        jsonb not null default '[
+    {"label": "Home Delivery", "fee": 10000, "enabled": true},
+    {"label": "Pickup — Aba", "fee": 4000, "enabled": true},
+    {"label": "Pickup — Abuja", "fee": 6000, "enabled": true},
+    {"label": "Pickup — Asaba", "fee": 5000, "enabled": true},
+    {"label": "Pickup — Enugu", "fee": 5000, "enabled": true},
+    {"label": "Pickup — Lagos", "fee": 6000, "enabled": true},
+    {"label": "Pickup — Owerri", "fee": 4000, "enabled": true},
+    {"label": "Pickup — Port Harcourt", "fee": 5000, "enabled": true}
+  ]'::jsonb,
   free_delivery_threshold integer not null default 50000,
   whatsapp                text not null default '2348169577178',
   phone                   text not null default '+234 816 957 7178',

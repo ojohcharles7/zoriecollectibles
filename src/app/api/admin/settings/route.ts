@@ -39,8 +39,7 @@ export async function PATCH(request: Request) {
       {
         id: 1,
         delivery_enabled: parsed.data.deliveryEnabled,
-        home_delivery_fee: parsed.data.homeDeliveryFee,
-        pickup_fee: parsed.data.pickupFee,
+        delivery_methods: parsed.data.deliveryMethods,
         free_delivery_threshold: parsed.data.freeDeliveryThreshold,
         whatsapp: parsed.data.whatsapp,
         phone: parsed.data.phone,

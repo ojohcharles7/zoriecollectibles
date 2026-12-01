@@ -62,10 +62,15 @@ export type Discount = {
   created_at?: string;
 };
 
+export type DeliveryMethod = {
+  label: string;
+  fee: number;
+  enabled: boolean;
+};
+
 export type StoreDeliverySettings = {
   deliveryEnabled: boolean;
-  homeDeliveryFee: number;
-  pickupFee: number;
+  deliveryMethods: DeliveryMethod[];
   freeDeliveryThreshold: number;
 };
 

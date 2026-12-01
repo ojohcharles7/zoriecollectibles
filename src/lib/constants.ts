@@ -12,17 +12,6 @@ export const ORDER_STATUSES: OrderStatus[] = [
   "Cancelled",
 ];
 
-export const DELIVERY_METHODS = [
-  "Home Delivery",
-  "Pickup — Aba",
-  "Pickup — Abuja",
-  "Pickup — Asaba",
-  "Pickup — Enugu",
-  "Pickup — Lagos",
-  "Pickup — Owerri",
-  "Pickup — Port Harcourt",
-];
-
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
