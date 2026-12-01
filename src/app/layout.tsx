@@ -4,6 +4,8 @@ import "./globals.css";
 import { SITE_URL } from "@/lib/config";
 import { AppProviders } from "@/components/providers/AppProviders";
 import { ThemeScript } from "@/components/providers/ThemeScript";
+import { VersionWatcher } from "@/components/providers/VersionWatcher";
+import { APP_VERSION } from "@/lib/version";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -72,6 +74,7 @@ export default function RootLayout({
         <ThemeScript />
       </head>
       <body className={`${serif.variable} ${sans.variable} antialiased`}>
+        <VersionWatcher version={APP_VERSION} />
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

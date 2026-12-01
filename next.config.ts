@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
+// Unique per build/deployment. Embedded in both the client bundle and server
+// routes so open tabs can detect that a newer deployment is live.
+const appVersion =
+  process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ||
+  process.env.VERCEL_DEPLOYMENT_ID ||
+  `build-${Date.now()}`;
+
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
@@ -33,6 +40,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
+  env: { NEXT_PUBLIC_APP_VERSION: appVersion },
   eslint: { ignoreDuringBuilds: true },
   images: {
     // Supabase Storage is slow to proxy through /_next/image in dev (504/500s).
@@ -60,7 +68,18 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      {
+        // Browsers may keep a service worker script for up to 24h; never let
+        // that hide a new worker version from clients.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+    ];
   },
 };
 

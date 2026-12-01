@@ -30,11 +30,6 @@ export function InstallApp() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!("serviceWorker" in navigator) || process.env.NODE_ENV !== "production") return;
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
-  }, []);
-
   const install = useCallback(async () => {
     const standalone =
       window.matchMedia("(display-mode: standalone)").matches ||
