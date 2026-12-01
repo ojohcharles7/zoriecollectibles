@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { getBrowserClient } from "@/lib/supabase/client";
+import { useOrderUpdates } from "@/lib/use-order-updates";
 import type { Order } from "@/lib/types";
 import { formatDate, naira } from "@/lib/format";
 import { OPAY, STORE } from "@/lib/config";
@@ -33,6 +34,7 @@ export function OrderView({
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const previousStatus = useRef<string | null>(null);
 
   const load = useCallback(async () => {
     const supabase = getBrowserClient();
@@ -50,15 +52,23 @@ export function OrderView({
   }, [orderId]);
 
   useEffect(() => {
-    load();
+    void load();
   }, [load]);
+
+  // Admin status changes (e.g. payment confirmed) appear without a refresh.
+  useOrderUpdates(load, { filter: `id=eq.${orderId}` });
 
   useEffect(() => {
     if (!order) return;
-    if (!/awaiting|verif|handcraft|way/i.test(order.status)) return;
-    const timer = setInterval(load, 20_000);
-    return () => clearInterval(timer);
-  }, [order, load]);
+    const previous = previousStatus.current;
+    previousStatus.current = order.status;
+    if (!previous || previous === order.status) return;
+    // The confirmation shown after "I have made payment" already covers this.
+    if (previous === "Awaiting Payment" && order.status === "Verifying Your Payment") return;
+    const message = `Order status: ${order.status}`;
+    if (/cancel/i.test(order.status)) toast.error(message);
+    else toast.success(message);
+  }, [order]);
 
   async function markPaid() {
     setBusy(true);

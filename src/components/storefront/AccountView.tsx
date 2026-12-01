@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ShoppingBag, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { getBrowserClient } from "@/lib/supabase/client";
+import { useOrderUpdates } from "@/lib/use-order-updates";
 import type { Order } from "@/lib/types";
 import { formatDate, naira } from "@/lib/format";
 import { formatPhone } from "@/lib/customer-auth";
@@ -21,22 +22,27 @@ export function AccountView({
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     const supabase = getBrowserClient();
     if (!supabase) {
       setLoading(false);
       return;
     }
-    supabase
+    const { data, error } = await supabase
       .from("orders")
       .select("*")
       .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .then(({ data, error }) => {
-        if (!error && data) setOrders(data as Order[]);
-        setLoading(false);
-      });
+      .order("created_at", { ascending: false });
+    if (!error && data) setOrders(data as Order[]);
+    setLoading(false);
   }, [user.id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  // Admin status changes (e.g. payment confirmed) appear without a refresh.
+  useOrderUpdates(load, { filter: `user_id=eq.${user.id}` });
 
   async function signOut() {
     const supabase = getBrowserClient();
