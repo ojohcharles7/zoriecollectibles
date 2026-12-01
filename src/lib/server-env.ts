@@ -26,7 +26,7 @@ export const serverEnv = {
     return process.env.CRON_SECRET || "";
   },
   get siteUrl() {
-    return (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+    return (process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://zoriecollectibles.com").replace(/\/$/, "");
   },
   get paystackSecret() {
     return process.env.PAYSTACK_SECRET_KEY || "";
