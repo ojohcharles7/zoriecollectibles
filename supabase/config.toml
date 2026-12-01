@@ -1,17 +1,15 @@
-# Zorie Collectibles — Supabase CLI configuration
 project_id = "zoriecollectables"
 
-[functions.checkout]
-verify_jwt = false
-
-[functions.seed-catalog]
-verify_jwt = false
-
-[functions.contact]
-verify_jwt = false
-
-# Transactional email sender — runs every 15 minutes and drains the email queue
-# within the daily budget (see DAILY_EMAIL_BUDGET secret).
-[functions.send-emails]
-verify_jwt = false
-schedule = "*/15 * * * *"
+# Migration order:
+#   1. `supabase db push` applies supabase/migrations (additive, safe pre-cutover).
+#   2. After the new app is live, run supabase/cutover/20261201000000_cutover_rls.sql
+#      in the SQL editor (tightens order/subscriber writes used by the OLD app).
+#
+# Edge functions were replaced by Next.js route handlers in this rebuild.
+# The old Deno functions are preserved in legacy/supabase-functions for
+# reference only. Undeploy them from Supabase to avoid the old, unauthenticated
+# endpoints remaining reachable:
+#   supabase functions delete checkout --project-ref <ref>
+#   supabase functions delete seed-catalog --project-ref <ref>
+#   supabase functions delete contact --project-ref <ref>
+#   supabase functions delete send-emails --project-ref <ref>

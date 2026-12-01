@@ -1,0 +1,214 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { toast } from "sonner";
+import { getBrowserClient } from "@/lib/supabase/client";
+import type { Order } from "@/lib/types";
+import { formatDate, naira } from "@/lib/format";
+import { OPAY, STORE } from "@/lib/config";
+import { phonePrefill } from "@/lib/customer-auth";
+import { Container } from "@/components/ui/Container";
+
+const STEPS = [
+  "Awaiting Payment",
+  "Verifying Your Payment",
+  "Payment Received",
+  "Being Handcrafted",
+  "On Its Way",
+  "Delivered",
+];
+
+export function OrderView({ orderId, isNew }: { orderId: string; isNew?: boolean }) {
+  const [order, setOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const supabase = getBrowserClient();
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+    const { data } = await supabase
+      .from("orders")
+      .select("*")
+      .eq("id", orderId)
+      .maybeSingle();
+    setOrder((data as Order) || null);
+    setLoading(false);
+  }, [orderId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!order) return;
+    if (!/awaiting|verif|handcraft|way/i.test(order.status)) return;
+    const timer = setInterval(load, 20_000);
+    return () => clearInterval(timer);
+  }, [order, load]);
+
+  async function markPaid() {
+    setBusy(true);
+    try {
+      const response = await fetch(`/api/orders/${orderId}/proof`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || "Could not update order.");
+      toast.success("Payment proof received — we'll confirm your order shortly.");
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update order.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) {
+    return <div className="text-center py-28 text-sm text-muted">Loading your order…</div>;
+  }
+
+  if (!order) {
+    return (
+      <Container className="max-w-md py-16 text-center">
+        <h1 className="serif mb-3 text-3xl">Order not found</h1>
+        <p className="mb-6 text-sm text-muted">We couldn&apos;t find that order in your account.</p>
+        <Link href="/account" className="btn btn-forest">Back to My Account</Link>
+      </Container>
+    );
+  }
+
+  const customer = order.customer || ({} as Order["customer"]);
+  const customerPhone = phonePrefill(customer.phone);
+  const isAwaiting = /awaiting/i.test(order.status);
+
+  return (
+    <Container className="max-w-3xl py-12 sm:py-16">
+      {isNew ? (
+        <div className="mb-6 rounded-xl border border-gold/40 bg-gold-pale/70 p-4 text-sm text-forest-ink">
+          <b>Order confirmed.</b> Thank you, {customer.name?.split(" ")[0] || "friend"}! A
+          confirmation email is on its way to {customer.email}.
+        </div>
+      ) : null}
+
+      <Link href="/account" className="mb-6 inline-block text-xs text-gold underline underline-offset-2">
+        ← Back to My Account
+      </Link>
+
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="serif text-3xl">Order {order.id}</h1>
+        <span className="rounded-full bg-gold-pale px-3 py-1 text-xs font-medium text-forest-ink">{order.status}</span>
+      </div>
+      <div className="mb-8 text-xs text-muted">
+        Placed {formatDate(order.date)} · OPay (Transfer)
+        {order.payref ? ` · ${order.payref}` : ""}
+      </div>
+
+      <div className="surface-card mb-6 p-5">
+        <div className="eyebrow mb-4">Delivery Status</div>
+        {/cancel/i.test(order.status) ? (
+          <div className="text-sm font-medium text-red-600">This order was cancelled.</div>
+        ) : (
+          <div className="flex items-start">
+            {STEPS.map((step, index) => {
+              const current = STEPS.indexOf(order.status);
+              const done = index <= current;
+              const active = index === current;
+              return (
+                <div key={step} className="flex min-w-0 flex-1 items-start">
+                  {index > 0 ? (
+                    <div className={`mt-1.5 h-0.5 min-w-2 flex-1 ${done ? "bg-gold" : "bg-surface-soft"}`} />
+                  ) : null}
+                  <div className="flex flex-col items-center px-1">
+                    <div className={`h-3.5 w-3.5 rounded-full border-2 ${done ? "border-gold bg-gold" : "border-edge-soft bg-page"}`} />
+                    <span className={`mt-1.5 text-center text-[10px] leading-tight ${active ? "font-semibold text-forest-ink" : done ? "text-forest-ink" : "text-muted"}`}>
+                      {step}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {isAwaiting ? (
+        <div className="mb-6 rounded-xl border border-gold/40 bg-gold-pale/60 p-4">
+          <div className="font-semibold text-forest-ink mb-1">Complete your OPay transfer</div>
+          <p className="text-muted-strong text-sm mb-3">
+            Transfer <b>{naira(order.total)}</b> to the OPay account below, then send your proof of payment:
+          </p>
+          <div className="text-sm mb-4">
+            <span className="text-muted">Account Name:</span> <b>{OPAY.accountName}</b>
+            <br />
+            <span className="text-muted">Account Number:</span>{" "}
+            <b className="tracking-wider">{OPAY.accountNumber}</b> · <span className="text-muted">Bank:</span> OPay
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href={`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(`Hi Zorie Collectibles! I just paid ${naira(order.total)} for order ${order.id} via OPay transfer.`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-gold btn-sm"
+            >
+              Send proof on WhatsApp
+            </a>
+            <button type="button" onClick={markPaid} disabled={busy} className="btn btn-gold btn-sm">
+              {busy ? "Sending…" : "I have made payment"}
+            </button>
+          </div>
+        </div>
+      ) : null}
+
+      <div id="invoice-print" className="surface-card p-5">
+        <div className="text-center mb-5">
+          <div className="serif text-2xl">
+            Zorie <span className="italic text-gold">Collectibles</span>
+          </div>
+          <div className="text-xs text-muted mt-1">{STORE.email} · Lagos, Nigeria</div>
+        </div>
+        <table className="w-full text-sm mb-4">
+          <thead>
+            <tr className="text-left text-xs text-muted-strong">
+              <th className="pb-2">Item</th>
+              <th className="pb-2">Qty</th>
+              <th className="pb-2 text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.items.map((item, index) => (
+              <tr key={index} className="border-t border-edge-soft">
+                <td className="py-2">
+                  {item.name}
+                  {item.size ? <span className="text-muted-strong text-xs"> ({item.size})</span> : null}
+                  {item.note ? <span className="text-muted-strong text-xs italic"> &quot;{item.note}&quot;</span> : null}
+                </td>
+                <td className="py-2">{item.qty}</td>
+                <td className="py-2 text-right">{naira(item.lineTotal)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="space-y-1 text-sm">
+          <div className="flex justify-between"><span>Subtotal</span><span>{naira(order.subtotal)}</span></div>
+          <div className="flex justify-between"><span>Discount</span><span>{order.discount ? `-${naira(order.discount)}` : "—"}</span></div>
+          <div className="flex justify-between"><span>Delivery</span><span>{Number(order.delivery) === 0 ? "Free" : naira(order.delivery)}</span></div>
+          <div className="flex justify-between font-medium text-base border-t border-edge-soft pt-2"><span>Total</span><span>{naira(order.total)}</span></div>
+        </div>
+        <div className="mt-5 pt-4 border-t border-edge-soft text-sm text-muted-strong">
+          <div>Deliver to: {customer.name}{customerPhone ? ` · ${customerPhone}` : ""}</div>
+          <div>{customer.address}{customer.city ? `, ${customer.city}` : ""}</div>
+          <div>{customer.method}</div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-3 mt-6 no-print">
+        <button type="button" onClick={() => window.print()} className="btn btn-forest btn-sm">
+          Print / Save Invoice
+        </button>
+        <Link href="/shop" className="btn btn-gold btn-sm">Continue Shopping</Link>
+      </div>
+    </Container>
+  );
+}

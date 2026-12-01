@@ -1,5 +1,15 @@
 .vercel
 .env
+.env.local
+.env*.local
 config.js
 node_modules
+.next
+out
+next-env.d.ts
 supabase/.temp/
+*.tsbuildinfo
+.DS_Store
+
+.vercel
+.env*

@@ -1,0 +1,76 @@
+import { getDiscounts, getProducts } from "./catalog";
+import type { CheckoutInput, OrderItem } from "./types";
+
+export const FREE_DELIVERY_THRESHOLD = 50_000;
+export const HOME_DELIVERY_FEE = 10_000;
+export const PICKUP_FEE = 4_000;
+
+export class OrderValidationError extends Error {
+  status = 400;
+  constructor(message: string) {
+    super(message);
+    this.name = "OrderValidationError";
+  }
+}
+
+export function deliveryFee(subtotal: number, method: string) {
+  if (subtotal > FREE_DELIVERY_THRESHOLD || subtotal === 0) return 0;
+  return /^Home Delivery/.test(method || "") ? HOME_DELIVERY_FEE : PICKUP_FEE;
+}
+
+export type PricedOrder = {
+  items: OrderItem[];
+  subtotal: number;
+  discount: number;
+  delivery: number;
+  total: number;
+  discountCode: string;
+};
+
+export async function priceOrder(input: CheckoutInput): Promise<PricedOrder> {
+  if (!input.items.length) throw new OrderValidationError("Your bag is empty.");
+
+  const products = await getProducts();
+  const items: OrderItem[] = [];
+
+  for (const line of input.items) {
+    const product = products.find((p) => p.id === line.id);
+    if (!product) {
+      throw new OrderValidationError("One of the items in your bag is no longer available.");
+    }
+    const qty = Math.max(1, Math.min(99, Math.floor(Number(line.qty) || 1)));
+    if (product.stock <= 0) {
+      throw new OrderValidationError(`${product.name} is sold out.`);
+    }
+    if (qty > product.stock) {
+      throw new OrderValidationError(`Only ${product.stock} of ${product.name} left in stock.`);
+    }
+    items.push({
+      name: product.name,
+      size: String(line.size || product.sizes[0] || "").slice(0, 40),
+      note: String(line.note || "").slice(0, 60),
+      qty,
+      price: product.price,
+      lineTotal: product.price * qty,
+    });
+  }
+
+  const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
+
+  let discountPct = 0;
+  let discountCode = "";
+  if (input.discountCode) {
+    const code = input.discountCode.trim().toUpperCase();
+    const discounts = await getDiscounts();
+    const match = discounts.find((d) => d.code.toUpperCase() === code && d.active);
+    if (!match) throw new OrderValidationError("That discount code is invalid or inactive.");
+    discountPct = Math.max(0, Math.min(100, match.pct));
+    discountCode = match.code;
+  }
+
+  const discount = Math.round((subtotal * discountPct) / 100);
+  const delivery = deliveryFee(subtotal, input.customer.method);
+  const total = subtotal - discount + delivery;
+
+  return { items, subtotal, discount, delivery, total, discountCode };
+}

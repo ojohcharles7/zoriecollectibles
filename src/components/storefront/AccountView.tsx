@@ -1,0 +1,137 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, ShoppingBag, UserRound } from "lucide-react";
+import { toast } from "sonner";
+import { getBrowserClient } from "@/lib/supabase/client";
+import type { Order } from "@/lib/types";
+import { formatDate, naira } from "@/lib/format";
+import { formatPhone } from "@/lib/customer-auth";
+import { Container } from "@/components/ui/Container";
+import { Skeleton } from "@/components/ui/Skeleton";
+
+export function AccountView({
+  user,
+}: {
+  user: { id: string; name: string; phone: string };
+}) {
+  const router = useRouter();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const supabase = getBrowserClient();
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+    supabase
+      .from("orders")
+      .select("*")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .then(({ data, error }) => {
+        if (!error && data) setOrders(data as Order[]);
+        setLoading(false);
+      });
+  }, [user.id]);
+
+  async function signOut() {
+    const supabase = getBrowserClient();
+    if (supabase) await supabase.auth.signOut({ scope: "local" });
+    toast.success("Signed out");
+    router.push("/");
+    router.refresh();
+  }
+
+  return (
+    <Container className="max-w-3xl py-12 sm:py-16">
+      <div className="surface-card mb-8 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+        <div className="flex items-center gap-4">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-gold-pale text-gold">
+            <UserRound size={22} />
+          </span>
+          <div>
+            <h1 className="serif text-2xl leading-tight">
+              Hello, {user.name.split(" ")[0] || "there"}
+            </h1>
+            <p className="mt-0.5 text-xs text-muted">
+              {formatPhone(user.phone) || "No phone added"}
+            </p>
+          </div>
+        </div>
+        <button type="button" onClick={signOut} className="btn btn-outline btn-sm">
+          Sign Out
+        </button>
+      </div>
+
+      <div className="mb-4 flex items-center justify-between">
+        <div className="eyebrow">My Orders ({orders.length})</div>
+        <Link href="/shop" className="text-xs text-gold underline underline-offset-2">
+          Shop again
+        </Link>
+      </div>
+
+      {loading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 w-full !rounded-2xl" />
+          ))}
+        </div>
+      ) : orders.length === 0 ? (
+        <div className="flex flex-col items-center rounded-2xl border border-dashed border-edge px-6 py-16 text-center">
+          <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-gold-pale text-gold">
+            <ShoppingBag size={22} />
+          </span>
+          <p className="serif text-xl text-forest-ink">No orders yet</p>
+          <p className="mt-1.5 max-w-xs text-sm text-muted-strong">
+            Your first piece is waiting. Explore the collection to begin.
+          </p>
+          <Link href="/shop" className="btn btn-forest btn-sm mt-5">
+            Start Shopping
+          </Link>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {orders.map((order) => (
+            <Link
+              key={order.id}
+              href={`/account/orders/${order.id}`}
+              className="group block rounded-2xl border border-edge bg-surface p-5 transition hover:border-gold hover:shadow-[0_18px_40px_-28px_rgba(92,64,51,0.5)]"
+            >
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-forest-ink">{order.id}</span>
+                <span className="rounded-full bg-gold-pale px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-forest-ink">
+                  {order.status}
+                </span>
+              </div>
+              <div className="mb-2 text-xs text-muted">Placed {formatDate(order.date)}</div>
+              <div className="space-y-0.5 text-sm text-ink">
+                {(order.items || []).slice(0, 2).map((item, index) => (
+                  <div key={index}>
+                    {item.qty} × {item.name}
+                    {item.size ? <span className="text-muted"> ({item.size})</span> : null}
+                  </div>
+                ))}
+                {(order.items || []).length > 2 ? (
+                  <div className="mt-1 text-xs text-muted">
+                    +{order.items.length - 2} more item(s)
+                  </div>
+                ) : null}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-edge-soft pt-3">
+                <span className="text-xs text-muted">OPay / Bank transfer</span>
+                <span className="flex items-center gap-2">
+                  <span className="serif text-lg text-forest-ink">{naira(order.total)}</span>
+                  <ArrowRight size={14} className="text-muted transition group-hover:translate-x-0.5 group-hover:text-gold" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </Container>
+  );
+}

@@ -1,0 +1,276 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Check, Lock, ShoppingBag, Truck } from "lucide-react";
+import { toast } from "sonner";
+import { useCart, cartSubtotal } from "@/lib/cart-store";
+import { DELIVERY_METHODS } from "@/lib/constants";
+import { OPAY } from "@/lib/config";
+import { naira } from "@/lib/format";
+import { fallbackImage } from "@/lib/image-fallback";
+import type { Discount } from "@/lib/types";
+import { Container } from "@/components/ui/Container";
+
+type Props = {
+  user: { id: string; name: string; email: string; phone: string };
+  profile: { address: string; city: string; delivery_method: string } | null;
+};
+
+function deliveryFee(subtotal: number, method: string) {
+  if (subtotal > 50_000 || subtotal === 0) return 0;
+  return method.startsWith("Home Delivery") ? 10_000 : 4_000;
+}
+
+export function CheckoutForm({ user, profile }: Props) {
+  const router = useRouter();
+  const items = useCart((s) => s.items);
+  const clear = useCart((s) => s.clear);
+
+  const [name, setName] = useState(user.name);
+  const [phone, setPhone] = useState(user.phone);
+  const [email, setEmail] = useState(user.email);
+  const [address, setAddress] = useState(profile?.address || "");
+  const [city, setCity] = useState(profile?.city || "");
+  const [method, setMethod] = useState(profile?.delivery_method || "Home Delivery");
+  const [discount, setDiscount] = useState<Discount | null>(null);
+  const [discountInput, setDiscountInput] = useState("");
+  const [discountMessage, setDiscountMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const subtotal = cartSubtotal(items);
+  const discountAmount = discount ? Math.round((subtotal * discount.pct) / 100) : 0;
+  const delivery = deliveryFee(subtotal, method);
+  const total = subtotal - discountAmount + delivery;
+
+  if (items.length === 0) {
+    return (
+      <Container className="max-w-md py-20 text-center">
+        <span className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-gold-pale text-gold">
+          <ShoppingBag size={26} />
+        </span>
+        <h1 className="serif text-3xl">Your bag is empty</h1>
+        <p className="mt-2 text-sm text-muted">Add a piece to your bag before checking out.</p>
+        <Link href="/shop" className="btn btn-forest mt-6">
+          Continue Shopping
+        </Link>
+      </Container>
+    );
+  }
+
+  async function applyDiscount() {
+    const code = discountInput.trim().toUpperCase();
+    if (!code) {
+      setDiscount(null);
+      setDiscountMessage("");
+      return;
+    }
+    try {
+      const response = await fetch("/api/discounts");
+      const data = await response.json();
+      const match = (data.discounts as Discount[] | undefined)?.find(
+        (item) => item.code.toUpperCase() === code && item.active,
+      );
+      if (match) {
+        setDiscount(match);
+        setDiscountMessage(`Code applied — ${match.pct}% off`);
+      } else {
+        setDiscount(null);
+        setDiscountMessage("Invalid or inactive code");
+      }
+    } catch {
+      setDiscount(null);
+      setDiscountMessage("Could not check that code");
+    }
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer: { name, phone, email, address, city, method },
+          items: items.map((item) => ({
+            id: item.id,
+            qty: item.qty,
+            size: item.size,
+            note: item.note,
+          })),
+          discountCode: discount?.code,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || "Could not place your order.");
+      clear();
+      toast.success("Order placed");
+      router.push(`/account/orders/${data.order.id}?new=1`);
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not place your order.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Container className="py-10 sm:py-14">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="eyebrow mb-2">Secure Checkout</div>
+          <h1 className="serif text-3xl sm:text-4xl">Checkout</h1>
+        </div>
+        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.12em] text-muted-strong">
+          <span className="flex items-center gap-1 text-gold">
+            <Check size={12} /> Bag
+          </span>
+          <span className="text-edge">—</span>
+          <span className="flex items-center gap-1 text-gold">
+            <Check size={12} /> Details
+          </span>
+          <span className="text-edge">—</span>
+          <span>Payment</span>
+        </div>
+      </div>
+
+      <div className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:gap-10">
+        <form onSubmit={submit} className="surface-card p-5 sm:p-7">
+          <div className="mb-6 rounded-xl border border-edge-soft p-4 sm:p-5">
+            <div className="eyebrow mb-4">Delivery Information</div>
+            <div className="mb-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="co-name">Full Name</label>
+                <input id="co-name" value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
+              </div>
+              <div>
+                <label htmlFor="co-phone">Phone Number</label>
+                <input id="co-phone" value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" inputMode="tel" />
+              </div>
+            </div>
+            <div className="mb-4">
+              <label htmlFor="co-email">Email</label>
+              <input id="co-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoCapitalize="none" spellCheck={false} />
+            </div>
+            <div className="mb-4">
+              <label htmlFor="co-address">Delivery Address</label>
+              <textarea id="co-address" rows={2} value={address} onChange={(e) => setAddress(e.target.value)} required autoComplete="street-address" />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="co-city">City</label>
+                <input id="co-city" value={city} onChange={(e) => setCity(e.target.value)} required autoComplete="address-level2" />
+              </div>
+              <div>
+                <label htmlFor="co-method">Delivery Method</label>
+                <select id="co-method" value={method} onChange={(e) => setMethod(e.target.value)}>
+                  {DELIVERY_METHODS.map((option) => (
+                    <option key={option} value={option}>{option}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="eyebrow mb-3">Payment Method</div>
+          <div className="mb-6 rounded-xl border border-gold-light/50 bg-gold-pale/40 p-4 text-sm text-forest-ink">
+            <div className="flex items-center gap-2 font-medium">
+              <Lock size={14} className="text-gold" /> Bank transfer via OPay
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-forest-ink/75">
+              You&apos;ll see the account details after placing your order. Send your proof of
+              payment to confirm.
+            </p>
+          </div>
+
+          <div className="mb-6">
+            <label htmlFor="co-discount">Discount Code</label>
+            <div className="flex gap-2">
+              <input
+                id="co-discount"
+                value={discountInput}
+                onChange={(e) => setDiscountInput(e.target.value)}
+                placeholder="Enter code"
+                autoComplete="off"
+              />
+              <button type="button" onClick={applyDiscount} className="btn btn-forest btn-xs shrink-0">
+                Apply
+              </button>
+            </div>
+            {discountMessage ? (
+              <div className={`mt-1.5 text-xs ${discount ? "text-forest-ink" : "text-red-500"}`}>
+                {discountMessage}
+              </div>
+            ) : null}
+          </div>
+
+          <button className="btn btn-gold w-full" disabled={busy}>
+            {busy ? "Placing order…" : `Place Order — ${naira(total)}`}
+          </button>
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-muted">
+            <Lock size={11} /> Your details are kept private and secure.
+          </p>
+        </form>
+
+        <aside className="md:sticky md:top-28 md:self-start">
+          <div className="surface-card p-5 sm:p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="eyebrow">Order Summary</div>
+              <span className="text-xs text-muted">{items.length} items</span>
+            </div>
+            <div className="mb-5 max-h-64 space-y-3 overflow-y-auto pr-1">
+              {items.map((item) => (
+                <div key={item.key} className="flex gap-3 text-sm">
+                  <Image
+                    src={item.img}
+                    alt={item.name}
+                    width={48}
+                    height={56}
+                    className="h-14 w-12 rounded-md border border-edge-soft object-cover"
+                    onError={(event) => fallbackImage(event.currentTarget, item.id)}
+                  />
+                  <div className="flex-1">
+                    <div className="leading-snug">{item.name}</div>
+                    <div className="text-xs text-muted-strong">
+                      {item.size || ""} · Qty {item.qty}
+                    </div>
+                  </div>
+                  <div className="tabular-nums">{naira(item.price * item.qty)}</div>
+                </div>
+              ))}
+            </div>
+            <div className="hr-gold mb-4" />
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{naira(subtotal)}</span></div>
+              <div className="flex justify-between"><span>Discount</span><span className="tabular-nums">{discountAmount ? `-${naira(discountAmount)}` : "—"}</span></div>
+              <div className="flex justify-between">
+                <span className="flex items-center gap-1.5">
+                  Delivery <Truck size={12} className="text-gold" />
+                </span>
+                <span className="tabular-nums">{delivery === 0 ? "Free" : naira(delivery)}</span>
+              </div>
+              <div className="flex justify-between border-t border-edge-soft pt-2 text-base font-medium">
+                <span>Total</span>
+                <span className="tabular-nums">{naira(total)}</span>
+              </div>
+            </div>
+            {OPAY.enabled ? (
+              <p className="mt-5 rounded-lg bg-surface-soft/70 px-3 py-2.5 text-[11px] leading-relaxed text-muted-strong">
+                You will transfer {naira(total)} to {OPAY.accountName} ({OPAY.accountNumber}) after
+                placing the order.
+              </p>
+            ) : null}
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[9px] uppercase tracking-[0.1em] text-muted-strong">
+            <span className="rounded-lg border border-edge-soft py-2.5">Handmade</span>
+            <span className="rounded-lg border border-edge-soft py-2.5">Tracked</span>
+            <span className="rounded-lg border border-edge-soft py-2.5">Gift-ready</span>
+          </div>
+        </aside>
+      </div>
+    </Container>
+  );
+}

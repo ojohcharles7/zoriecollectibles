@@ -1,0 +1,66 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { POLICIES } from "@/lib/constants";
+import { PageHero } from "@/components/ui/PageHero";
+import { Container } from "@/components/ui/Container";
+
+type Params = Promise<{ page: string }>;
+
+export function generateStaticParams() {
+  return Object.keys(POLICIES).map((page) => ({ page }));
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { page } = await params;
+  const policy = POLICIES[page];
+  return { title: policy ? policy.title : "Store Policies" };
+}
+
+export default async function PolicyPage({ params }: { params: Params }) {
+  const { page } = await params;
+  const policy = POLICIES[page];
+  if (!policy) notFound();
+
+  return (
+    <>
+      <PageHero
+        eyebrow="Store Policies"
+        title={policy.title}
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Policies", href: "/policies/shipping" },
+          { label: policy.title },
+        ]}
+      />
+      <Container className="max-w-3xl py-14 sm:py-16">
+        <nav className="mb-9 flex flex-wrap gap-2">
+          {Object.entries(POLICIES).map(([key, value]) => (
+            <Link
+              key={key}
+              href={`/policies/${key}`}
+              className="chip"
+              data-active={page === key}
+            >
+              {value.title}
+            </Link>
+          ))}
+        </nav>
+        <div className="policy-body surface-card p-6 sm:p-9">
+          {policy.sections.map((section) => (
+            <div key={section.heading}>
+              <h3>{section.heading}</h3>
+              <p>{section.body}</p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-8 text-center text-xs text-muted">
+          Questions about this policy?{" "}
+          <Link href="/contact" className="text-gold underline underline-offset-2">
+            Contact us
+          </Link>
+        </p>
+      </Container>
+    </>
+  );
+}
