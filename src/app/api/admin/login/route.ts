@@ -30,11 +30,17 @@ export async function POST(request: Request) {
   const password = typeof body.password === "string" ? body.password : "";
   if (!checkAdminPassword(password)) {
     await new Promise((resolve) => setTimeout(resolve, 250));
-    return NextResponse.json({ error: "Incorrect password." }, { status: 401 });
+    return NextResponse.json(
+      {
+        error:
+          "Incorrect password. Check that auto-capitalisation is off and that no extra spaces were added.",
+      },
+      { status: 401 },
+    );
   }
 
   const token = await createAdminSessionToken();
   const response = NextResponse.json({ ok: true });
-  response.cookies.set(ADMIN_SESSION_COOKIE, token, adminCookieOptions());
+  response.cookies.set(ADMIN_SESSION_COOKIE, token, adminCookieOptions(request));
   return response;
 }

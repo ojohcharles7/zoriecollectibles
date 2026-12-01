@@ -11,7 +11,15 @@ function getSessionSecret() {
   return `${process.env.ADMIN_SESSION_SECRET || getAdminPassword()}:zorie-admin`;
 }
 
-export function checkAdminPassword(input: string) {
+// Mobile keyboards and clipboard managers often add trailing spaces, non-breaking
+// spaces or zero-width characters. Strip them before comparing so a correct
+// password typed/pasted on a phone is not rejected.
+export function normalizePasswordInput(value: string) {
+  return value.normalize("NFC").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\s+/g, " ").trim();
+}
+
+export function checkAdminPassword(rawInput: string) {
+  const input = normalizePasswordInput(rawInput);
   const expected = getAdminPassword();
   if (!input || input.length !== expected.length) return false;
   let difference = 0;
@@ -75,11 +83,26 @@ export async function verifyAdminSessionToken(token: string | undefined | null) 
   }
 }
 
-export function adminCookieOptions() {
+function isSecureRequest(request?: Request) {
+  if (!request) return process.env.NODE_ENV === "production";
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  if (forwardedProto) return forwardedProto === "https";
+  try {
+    return new URL(request.url).protocol === "https:";
+  } catch {
+    return process.env.NODE_ENV === "production";
+  }
+}
+
+// `secure` must follow the protocol the browser actually used. Hard-coding it to
+// production made phones testing over plain http (e.g. http://192.168.x.x:3000)
+// silently drop the session cookie, which bounced every sign-in back to the
+// login screen.
+export function adminCookieOptions(request?: Request) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: isSecureRequest(request),
     path: "/",
     maxAge: ADMIN_SESSION_MAX_AGE,
   };

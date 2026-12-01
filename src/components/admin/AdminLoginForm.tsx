@@ -24,7 +24,7 @@ export function AdminLoginForm({ forbidden }: { forbidden?: boolean }) {
       const response = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password: password.trim() }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -32,7 +32,7 @@ export function AdminLoginForm({ forbidden }: { forbidden?: boolean }) {
         return;
       }
       toast.success("Welcome back");
-      router.push("/admin");
+      router.replace("/admin");
       router.refresh();
     } catch {
       setError("Sign-in failed. Please try again.");
@@ -69,6 +69,10 @@ export function AdminLoginForm({ forbidden }: { forbidden?: boolean }) {
               autoFocus
               name="admin-password"
               autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="go"
               data-1p-ignore
               data-lpignore="true"
               placeholder="Enter admin password"
