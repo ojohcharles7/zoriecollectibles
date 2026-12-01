@@ -17,37 +17,79 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
   const [phone, setPhone] = useState(settings.phone);
   const [address, setAddress] = useState(settings.address);
   const [busy, setBusy] = useState(false);
+  const [savingDelivery, setSavingDelivery] = useState(false);
 
   const whatsappDigits = phoneDigits(whatsapp);
   const home = Number(homeFee) || 0;
   const pickup = Number(pickupFee) || 0;
   const threshold = Number(freeThreshold) || 0;
+  const dirty =
+    deliveryEnabled !== settings.deliveryEnabled ||
+    Number(homeFee) !== settings.homeDeliveryFee ||
+    Number(pickupFee) !== settings.pickupFee ||
+    Number(freeThreshold) !== settings.freeDeliveryThreshold ||
+    phoneDigits(whatsapp) !== settings.whatsapp ||
+    phone !== settings.phone ||
+    address !== settings.address;
+
+  function applySettings(next: StoreSettings) {
+    setDeliveryEnabled(next.deliveryEnabled);
+    setHomeFee(String(next.homeDeliveryFee));
+    setPickupFee(String(next.pickupFee));
+    setFreeThreshold(String(next.freeDeliveryThreshold));
+    setWhatsapp(next.whatsapp);
+    setPhone(next.phone);
+    setAddress(next.address);
+  }
+
+  async function sendSettings(enabled: boolean) {
+    const response = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deliveryEnabled: enabled,
+        homeDeliveryFee: Number(homeFee) || 0,
+        pickupFee: Number(pickupFee) || 0,
+        freeDeliveryThreshold: Number(freeThreshold) || 0,
+        whatsapp,
+        phone,
+        address,
+      }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data?.error || "Could not save settings.");
+    return data as { settings?: StoreSettings };
+  }
 
   async function save(event: FormEvent) {
     event.preventDefault();
     setBusy(true);
     try {
-      const response = await fetch("/api/admin/settings", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          deliveryEnabled,
-          homeDeliveryFee: Number(homeFee) || 0,
-          pickupFee: Number(pickupFee) || 0,
-          freeDeliveryThreshold: Number(freeThreshold) || 0,
-          whatsapp,
-          phone,
-          address,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data?.error || "Could not save settings.");
+      const data = await sendSettings(deliveryEnabled);
+      if (data.settings) applySettings(data.settings);
       toast.success("Settings saved");
       router.refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not save settings.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function toggleDelivery() {
+    const next = !deliveryEnabled;
+    setDeliveryEnabled(next);
+    setSavingDelivery(true);
+    try {
+      const data = await sendSettings(next);
+      if (data.settings) applySettings(data.settings);
+      toast.success(next ? "Delivery charges enabled" : "Delivery charges disabled");
+      router.refresh();
+    } catch (error) {
+      setDeliveryEnabled(!next);
+      toast.error(error instanceof Error ? error.message : "Could not update delivery charges.");
+    } finally {
+      setSavingDelivery(false);
     }
   }
 
@@ -72,7 +114,8 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
               <div>
                 <h3 className="text-base font-medium text-forest-ink">Delivery Charges</h3>
                 <p className="mt-1 text-xs text-muted-strong">
-                  Turn charges on or off, then set the fees used at checkout.
+                  Turn charges on or off, then set the fees used at checkout. The switch saves
+                  immediately.
                 </p>
               </div>
             </div>
@@ -80,8 +123,10 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
               type="button"
               role="switch"
               aria-checked={deliveryEnabled}
-              onClick={() => setDeliveryEnabled((value) => !value)}
-              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+              aria-busy={savingDelivery}
+              disabled={savingDelivery}
+              onClick={toggleDelivery}
+              className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition disabled:opacity-60 ${
                 deliveryEnabled
                   ? "border-forest bg-forest text-white"
                   : "border-edge bg-surface-soft text-muted-strong"
@@ -90,7 +135,11 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
               <span
                 className={`h-2 w-2 rounded-full ${deliveryEnabled ? "bg-gold-light" : "bg-muted"}`}
               />
-              {deliveryEnabled ? "Charges enabled" : "Charges disabled"}
+              {savingDelivery
+                ? "Saving…"
+                : deliveryEnabled
+                  ? "Charges enabled"
+                  : "Charges disabled"}
             </button>
           </div>
 
@@ -213,8 +262,12 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
           </div>
         </section>
 
-        <div className="flex justify-end">
-          <button className="btn btn-forest btn-sm" disabled={busy}>
+        <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-edge bg-surface/95 px-4 py-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.45)] backdrop-blur">
+          <span className={`text-xs ${dirty ? "text-amber-700" : "text-muted-strong"}`}>
+            {dirty ? "You have unsaved changes." : "All changes are saved."}
+            <span className="hidden sm:inline"> The delivery switch saves immediately.</span>
+          </span>
+          <button className="btn btn-forest btn-sm" disabled={busy || !dirty}>
             <Save size={14} /> {busy ? "Saving…" : "Save Settings"}
           </button>
         </div>

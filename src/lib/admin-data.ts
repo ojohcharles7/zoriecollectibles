@@ -2,6 +2,7 @@ import "server-only";
 
 import { getServerSupabase } from "./supabase/server";
 import { getAdminClient } from "./supabase/admin";
+import { getPublicClient } from "./supabase/public";
 import { normalizeProduct } from "./catalog";
 import {
   DEFAULT_STORE_SETTINGS,
@@ -103,7 +104,9 @@ export async function getAdminOrder(id: string): Promise<Order | null> {
 }
 
 export async function getAdminStoreSettings(): Promise<StoreSettings> {
-  const supabase = await adminDb();
+  // Settings are publicly readable, so prefer the anonymous client. This keeps
+  // the admin form working even if the service-role key is unavailable.
+  const supabase = getPublicClient() ?? (await adminDb());
   if (!supabase) return DEFAULT_STORE_SETTINGS;
   const { data } = await supabase
     .from("store_settings")
