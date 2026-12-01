@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { POLICIES } from "@/lib/constants";
+import { getStoreSettings } from "@/lib/settings";
+import { naira } from "@/lib/format";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 
@@ -21,6 +23,17 @@ export default async function PolicyPage({ params }: { params: Params }) {
   const { page } = await params;
   const policy = POLICIES[page];
   if (!policy) notFound();
+
+  const settings = await getStoreSettings();
+  const sections = policy.sections.map((section) => {
+    if (page !== "shipping" || section.heading !== "Delivery") return section;
+    return {
+      ...section,
+      body: settings.deliveryEnabled
+        ? `We deliver nationwide across Nigeria. Orders ship within 2–4 business days of confirmation. Home delivery costs ${naira(settings.homeDeliveryFee)} and pickup at any of our locations costs ${naira(settings.pickupFee)}. Orders from ${naira(settings.freeDeliveryThreshold)} get free delivery.`
+        : "We deliver nationwide across Nigeria. Orders ship within 2–4 business days of confirmation, and delivery is free on every order.",
+    };
+  });
 
   return (
     <>
@@ -47,7 +60,7 @@ export default async function PolicyPage({ params }: { params: Params }) {
           ))}
         </nav>
         <div className="policy-body surface-card p-6 sm:p-9">
-          {policy.sections.map((section) => (
+          {sections.map((section) => (
             <div key={section.heading}>
               <h3>{section.heading}</h3>
               <p>{section.body}</p>

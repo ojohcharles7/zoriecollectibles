@@ -15,7 +15,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Shop",
   description:
-    "Browse bracelets, necklaces, pearl and gift sets. Free Lagos delivery on orders above ₦50,000.",
+    "Browse bracelets, necklaces, pearl and gift sets. Free delivery on qualifying orders.",
 };
 
 type SearchParams = Promise<{
