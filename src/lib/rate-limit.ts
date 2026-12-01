@@ -24,8 +24,15 @@ export function sameOrigin(req: Request) {
   const origin = req.headers.get("origin");
   if (!origin) return true;
   try {
-    const host = req.headers.get("host");
-    return new URL(origin).host === host;
+    const originUrl = new URL(origin);
+    const hosts = [req.headers.get("x-forwarded-host"), req.headers.get("host")]
+      .filter(Boolean)
+      .flatMap((value) => (value as string).split(","))
+      .map((value) => value.trim())
+      .filter(Boolean);
+    // Some tunnels and reverse proxies rewrite `host`; accept any forwarded host
+    // that matches so phone testing over such URLs still signs in.
+    return hosts.some((host) => host === originUrl.host);
   } catch {
     return false;
   }
