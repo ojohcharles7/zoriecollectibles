@@ -140,7 +140,7 @@ export default async function HomePage() {
             </div>
             <div className="absolute -bottom-5 left-3 rounded-2xl bg-cream px-5 py-4 text-forest-dark shadow-xl sm:-left-5">
               <div className="text-[9px] uppercase tracking-[0.2em] text-forest-dark/55">Studio</div>
-              <div className="serif text-lg leading-tight">Made in Aba</div>
+              <div className="serif text-lg leading-tight">Made in Lagos</div>
             </div>
             <div className="absolute -right-2 top-5 rounded-full border border-gold/40 bg-forest-dark/80 px-4 py-2 text-[9px] uppercase tracking-[0.18em] text-cream backdrop-blur sm:-right-4">
               Small batch

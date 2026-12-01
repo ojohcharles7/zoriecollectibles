@@ -195,7 +195,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
             <span>© {new Date().getFullYear()} Zorie Collectibles</span>
             <span className="h-1 w-1 rounded-full bg-gold/60" aria-hidden />
-            <span>Handcrafted in Aba, Nigeria</span>
+            <span>Handcrafted in Lagos, Nigeria</span>
           </div>
           <div className="flex items-center gap-3">
             <InstallApp />
