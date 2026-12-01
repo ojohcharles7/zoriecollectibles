@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "supabase": {
+        // Hosted Supabase MCP, scoped to this project (zoriecollectables).
+        // Sign in once with `/mcps` -> supabase -> Authenticate.
+        // Add `&read_only=true` to the URL to make database tools read-only.
+        "type": "remote",
+        "url": "https://mcp.supabase.com/mcp?project_ref=iqebtinsontjymunmryj"
+      },
+      "vercel": {
+        // Vercel MCP (OAuth). Sign in once with `/mcps` -> vercel -> Authenticate.
+        "type": "remote",
+        "url": "https://mcp.vercel.com"
+      }
+    }
+  }
+}
