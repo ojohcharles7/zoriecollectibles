@@ -5,11 +5,11 @@ import { toast } from "sonner";
 import { naira, phoneDigits } from "@/lib/format";
 import { STORE } from "@/lib/config";
 
-type Props = { id: string; name: string; phone: string; total: number };
+type Props = { id: string; name: string; phone: string; total: number; whatsapp?: string };
 
-export function InvoiceActions({ id, name, phone, total }: Props) {
+export function InvoiceActions({ id, name, phone, total, whatsapp }: Props) {
   const [busy, setBusy] = useState(false);
-  const digits = phoneDigits(phone) || STORE.whatsapp;
+  const digits = phoneDigits(phone) || whatsapp || STORE.whatsapp;
   const waHref = `https://wa.me/${digits}?text=${encodeURIComponent(
     `Hello ${name || "there"}! Thank you for your order ${id} (${naira(total)}). — Zorie Collectibles`,
   )}`;

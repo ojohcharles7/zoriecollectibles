@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { getServerSupabase } from "@/lib/supabase/server";
 import { isSyntheticEmail, phonePrefill } from "@/lib/customer-auth";
+import { getStoreSettings } from "@/lib/settings";
 import { CheckoutForm } from "@/components/storefront/CheckoutForm";
 
 export const metadata: Metadata = { title: "Checkout" };
@@ -34,6 +35,7 @@ export default async function CheckoutPage() {
         phone: phonePrefill(meta.phone),
       }}
       profile={profile}
+      deliverySettings={await getStoreSettings()}
     />
   );
 }

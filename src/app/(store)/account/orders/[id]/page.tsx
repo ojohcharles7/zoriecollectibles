@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
+import { getStoreSettings } from "@/lib/settings";
 import { OrderView } from "@/components/storefront/OrderView";
 
 export const metadata: Metadata = { title: "Order" };
@@ -17,5 +18,13 @@ export default async function OrderPage({
   const { id } = await params;
   const query = await searchParams;
   await requireUser(`/account/orders/${id}`);
-  return <OrderView orderId={id} isNew={query.new === "1"} />;
+  const settings = await getStoreSettings();
+  return (
+    <OrderView
+      orderId={id}
+      isNew={query.new === "1"}
+      whatsapp={settings.whatsapp}
+      address={settings.address}
+    />
+  );
 }

@@ -19,7 +19,17 @@ const STEPS = [
   "Delivered",
 ];
 
-export function OrderView({ orderId, isNew }: { orderId: string; isNew?: boolean }) {
+export function OrderView({
+  orderId,
+  isNew,
+  whatsapp,
+  address,
+}: {
+  orderId: string;
+  isNew?: boolean;
+  whatsapp?: string;
+  address?: string;
+}) {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -147,7 +157,7 @@ export function OrderView({ orderId, isNew }: { orderId: string; isNew?: boolean
           </div>
           <div className="flex flex-wrap gap-3">
             <a
-              href={`https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(`Hi Zorie Collectibles! I just paid ${naira(order.total)} for order ${order.id} via OPay transfer.`)}`}
+              href={`https://wa.me/${whatsapp || STORE.whatsapp}?text=${encodeURIComponent(`Hi Zorie Collectibles! I just paid ${naira(order.total)} for order ${order.id} via OPay transfer.`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-gold btn-sm"
@@ -166,7 +176,7 @@ export function OrderView({ orderId, isNew }: { orderId: string; isNew?: boolean
           <div className="serif text-2xl">
             Zorie <span className="italic text-gold">Collectibles</span>
           </div>
-          <div className="text-xs text-muted mt-1">{STORE.email} · Lagos, Nigeria</div>
+          <div className="text-xs text-muted mt-1">{STORE.email} · {address || "Lagos, Nigeria"}</div>
         </div>
         <table className="w-full text-sm mb-4">
           <thead>

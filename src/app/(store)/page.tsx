@@ -10,6 +10,7 @@ import {
   Truck,
 } from "lucide-react";
 import { getProducts } from "@/lib/catalog";
+import { getStoreSettings } from "@/lib/settings";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { TestimonialRotator } from "@/components/storefront/TestimonialRotator";
 import { Container } from "@/components/ui/Container";
@@ -45,6 +46,7 @@ const HERO_TRUST: { icon: typeof Sparkles; label: string }[] = [
 
 export default async function HomePage() {
   const products = await getProducts();
+  const settings = await getStoreSettings();
   const featured = products.slice(0, 4);
   const arrivals = products.filter((p) => p.tags.includes("new")).slice(0, 8);
   const bestsellers = products.filter((p) => p.tags.includes("bestseller")).slice(0, 8);
@@ -56,10 +58,11 @@ export default async function HomePage() {
     description:
       "Handcrafted bead jewellery, gemstone bracelets and customized name pieces from Nigeria.",
     email: STORE.email,
+    telephone: settings.phone,
     url: SITE_URL,
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Lagos",
+      streetAddress: settings.address,
       addressCountry: "NG",
     },
     sameAs: [STORE.instagram, STORE.facebook, STORE.twitter, STORE.tiktok],

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminOrder } from "@/lib/admin-data";
+import { getStoreSettings } from "@/lib/settings";
 import { formatDate, naira } from "@/lib/format";
 import { STORE } from "@/lib/config";
 import { phonePrefill } from "@/lib/customer-auth";
@@ -17,6 +18,7 @@ export default async function InvoicePage({ params }: { params: Params }) {
   const { id } = await params;
   const order = await getAdminOrder(id);
   if (!order) notFound();
+  const settings = await getStoreSettings();
 
   const customer = order.customer || ({} as typeof order.customer);
   const customerPhone = phonePrefill(customer.phone);
@@ -47,7 +49,7 @@ export default async function InvoicePage({ params }: { params: Params }) {
             Jewellery That Tells Your Story
           </div>
           <div style={{ fontSize: "11px", color: "#6b6552", marginTop: "10px" }}>
-            {STORE.phone} · {STORE.email}
+            {settings.phone} · {STORE.email}
           </div>
         </div>
 
@@ -113,12 +115,18 @@ export default async function InvoicePage({ params }: { params: Params }) {
             Thank you for supporting handcrafted beauty.
           </div>
           <div style={{ fontSize: "9px", letterSpacing: ".2em", textTransform: "uppercase", color: "#9a8f73", marginTop: "6px" }}>
-            {STORE.phone} · @zories_collectibles
+            {settings.phone} · @zories_collectibles
           </div>
         </div>
       </div>
 
-      <InvoiceActions id={order.id} name={customer.name} phone={customerPhone} total={order.total} />
+      <InvoiceActions
+        id={order.id}
+        name={customer.name}
+        phone={customerPhone}
+        total={order.total}
+        whatsapp={settings.whatsapp}
+      />
     </div>
   );
 }

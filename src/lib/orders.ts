@@ -1,9 +1,6 @@
 import { getDiscounts, getProducts } from "./catalog";
-import type { CheckoutInput, OrderItem } from "./types";
-
-export const FREE_DELIVERY_THRESHOLD = 50_000;
-export const HOME_DELIVERY_FEE = 10_000;
-export const PICKUP_FEE = 4_000;
+import { getStoreSettings } from "./settings";
+import type { CheckoutInput, OrderItem, StoreDeliverySettings } from "./types";
 
 export class OrderValidationError extends Error {
   status = 400;
@@ -13,9 +10,14 @@ export class OrderValidationError extends Error {
   }
 }
 
-export function deliveryFee(subtotal: number, method: string) {
-  if (subtotal > FREE_DELIVERY_THRESHOLD || subtotal === 0) return 0;
-  return /^Home Delivery/.test(method || "") ? HOME_DELIVERY_FEE : PICKUP_FEE;
+export function deliveryFee(
+  subtotal: number,
+  method: string,
+  settings: StoreDeliverySettings,
+) {
+  if (!settings.deliveryEnabled || subtotal === 0) return 0;
+  if (subtotal >= settings.freeDeliveryThreshold) return 0;
+  return /^Home Delivery/.test(method || "") ? settings.homeDeliveryFee : settings.pickupFee;
 }
 
 export type PricedOrder = {
@@ -69,7 +71,8 @@ export async function priceOrder(input: CheckoutInput): Promise<PricedOrder> {
   }
 
   const discount = Math.round((subtotal * discountPct) / 100);
-  const delivery = deliveryFee(subtotal, input.customer.method);
+  const settings = await getStoreSettings();
+  const delivery = deliveryFee(subtotal, input.customer.method, settings);
   const total = subtotal - discount + delivery;
 
   return { items, subtotal, discount, delivery, total, discountCode };

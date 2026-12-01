@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Clock, Mail, MapPin, MessageCircle, PackageCheck, Phone } from "lucide-react";
 import { STORE } from "@/lib/config";
+import { getStoreSettings } from "@/lib/settings";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
@@ -11,34 +12,35 @@ export const metadata: Metadata = {
   description: "Get in touch with Zorie Collectibles.",
 };
 
-const CHANNELS = [
-  {
-    icon: Mail,
-    label: "Email",
-    value: STORE.email,
-    href: `mailto:${STORE.email}`,
-  },
-  {
-    icon: Phone,
-    label: "Phone",
-    value: STORE.phone,
-    href: `tel:${STORE.phone.replace(/\s/g, "")}`,
-  },
-  {
-    icon: MessageCircle,
-    label: "WhatsApp",
-    value: "Fastest response",
-    href: `https://wa.me/${STORE.whatsapp}`,
-    external: true,
-  },
-  {
-    icon: MapPin,
-    label: "Studio",
-    value: STORE.address,
-  },
-];
+export default async function ContactPage() {
+  const settings = await getStoreSettings();
+  const channels = [
+    {
+      icon: Mail,
+      label: "Email",
+      value: STORE.email,
+      href: `mailto:${STORE.email}`,
+    },
+    {
+      icon: Phone,
+      label: "Phone",
+      value: settings.phone,
+      href: `tel:${settings.phone.replace(/\s/g, "")}`,
+    },
+    {
+      icon: MessageCircle,
+      label: "WhatsApp",
+      value: "Fastest response",
+      href: `https://wa.me/${settings.whatsapp}`,
+      external: true,
+    },
+    {
+      icon: MapPin,
+      label: "Studio",
+      value: settings.address,
+    },
+  ];
 
-export default function ContactPage() {
   return (
     <>
       <PageHero
@@ -65,7 +67,7 @@ export default function ContactPage() {
           <div>
             <h2 className="serif text-2xl">Get in touch</h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-1">
-              {CHANNELS.map(({ icon: Icon, label, value, href, external }) => {
+              {channels.map(({ icon: Icon, label, value, href, external }) => {
                 const content = (
                   <div className="flex items-start gap-3.5 rounded-xl border border-edge bg-surface p-4 transition hover:border-gold">
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-pale text-gold">

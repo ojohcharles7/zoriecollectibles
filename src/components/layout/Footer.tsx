@@ -15,6 +15,8 @@ import {
   Twitter,
 } from "lucide-react";
 import { STORE } from "@/lib/config";
+import { DEFAULT_STORE_SETTINGS } from "@/lib/settings";
+import type { StoreSettings } from "@/lib/types";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { BackToTop } from "./BackToTop";
 import { InstallApp } from "./InstallApp";
@@ -43,7 +45,7 @@ const TRUST = [
   [Package, "Gift-ready", "Wrapped with care"],
 ] as const;
 
-export function Footer() {
+export function Footer({ settings = DEFAULT_STORE_SETTINGS }: { settings?: StoreSettings }) {
   return (
     <footer
       id="contact"
@@ -109,7 +111,7 @@ export function Footer() {
             <ul className="space-y-3.5 text-sm text-cream/70">
               <li className="flex items-start gap-2.5">
                 <MapPin size={15} className="mt-0.5 shrink-0 text-gold-light" />
-                <span>{STORE.address}</span>
+                <span>{settings.address}</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Mail size={15} className="mt-0.5 shrink-0 text-gold-light" />
@@ -120,16 +122,16 @@ export function Footer() {
               <li className="flex items-start gap-2.5">
                 <Phone size={15} className="mt-0.5 shrink-0 text-gold-light" />
                 <a
-                  href={`tel:${STORE.phone.replace(/\s/g, "")}`}
+                  href={`tel:${settings.phone.replace(/\s/g, "")}`}
                   className="transition hover:text-gold-light"
                 >
-                  {STORE.phone}
+                  {settings.phone}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
                 <MessageCircle size={15} className="mt-0.5 shrink-0 text-gold-light" />
                 <a
-                  href={`https://wa.me/${STORE.whatsapp}`}
+                  href={`https://wa.me/${settings.whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="transition hover:text-gold-light"

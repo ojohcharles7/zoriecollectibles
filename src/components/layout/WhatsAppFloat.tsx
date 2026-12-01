@@ -1,9 +1,9 @@
 import { STORE } from "@/lib/config";
 
-export function WhatsAppFloat() {
+export function WhatsAppFloat({ whatsapp }: { whatsapp?: string }) {
   return (
     <a
-      href={`https://wa.me/${STORE.whatsapp}`}
+      href={`https://wa.me/${whatsapp || STORE.whatsapp}`}
       target="_blank"
       rel="noopener noreferrer"
       className="fixed bottom-6 right-6 z-40 bg-[#25D366] w-14 h-14 rounded-full flex items-center justify-center shadow-lg hover:scale-105 transition storefront-only"

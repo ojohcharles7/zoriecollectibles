@@ -11,20 +11,22 @@ import { DELIVERY_METHODS } from "@/lib/constants";
 import { OPAY } from "@/lib/config";
 import { naira } from "@/lib/format";
 import { fallbackImage } from "@/lib/image-fallback";
-import type { Discount } from "@/lib/types";
+import type { Discount, StoreDeliverySettings } from "@/lib/types";
 import { Container } from "@/components/ui/Container";
 
 type Props = {
   user: { id: string; name: string; email: string; phone: string };
   profile: { address: string; city: string; delivery_method: string } | null;
+  deliverySettings: StoreDeliverySettings;
 };
 
-function deliveryFee(subtotal: number, method: string) {
-  if (subtotal > 50_000 || subtotal === 0) return 0;
-  return method.startsWith("Home Delivery") ? 10_000 : 4_000;
+function deliveryFee(subtotal: number, method: string, settings: StoreDeliverySettings) {
+  if (!settings.deliveryEnabled || subtotal === 0) return 0;
+  if (subtotal >= settings.freeDeliveryThreshold) return 0;
+  return method.startsWith("Home Delivery") ? settings.homeDeliveryFee : settings.pickupFee;
 }
 
-export function CheckoutForm({ user, profile }: Props) {
+export function CheckoutForm({ user, profile, deliverySettings }: Props) {
   const router = useRouter();
   const items = useCart((s) => s.items);
   const clear = useCart((s) => s.clear);
@@ -42,7 +44,7 @@ export function CheckoutForm({ user, profile }: Props) {
 
   const subtotal = cartSubtotal(items);
   const discountAmount = discount ? Math.round((subtotal * discount.pct) / 100) : 0;
-  const delivery = deliveryFee(subtotal, method);
+  const delivery = deliveryFee(subtotal, method, deliverySettings);
   const total = subtotal - discountAmount + delivery;
 
   if (items.length === 0) {

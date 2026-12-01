@@ -12,10 +12,9 @@ import { useProducts } from "@/lib/use-products";
 import { naira } from "@/lib/format";
 import { fallbackImage } from "@/lib/image-fallback";
 import { cn } from "@/lib/utils";
+import type { StoreDeliverySettings } from "@/lib/types";
 
-const FREE_SHIPPING_THRESHOLD = 50_000;
-
-export function Overlays() {
+export function Overlays({ delivery }: { delivery: StoreDeliverySettings }) {
   const cartOpen = useUI((s) => s.cartOpen);
   const wishlistOpen = useUI((s) => s.wishlistOpen);
   const closeAll = useUI((s) => s.closeAll);
@@ -27,7 +26,7 @@ export function Overlays() {
         onClick={closeAll}
         aria-hidden
       />
-      <CartDrawer />
+      <CartDrawer delivery={delivery} />
       <WishlistDrawer />
     </>
   );
@@ -65,9 +64,27 @@ function DrawerHeader({
   );
 }
 
-function ShippingProgress({ subtotal }: { subtotal: number }) {
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
+function ShippingProgress({
+  subtotal,
+  delivery,
+}: {
+  subtotal: number;
+  delivery: StoreDeliverySettings;
+}) {
+  if (!delivery.deliveryEnabled) {
+    return (
+      <div className="rounded-xl border border-edge-soft bg-surface-soft/60 px-4 py-3">
+        <div className="flex items-center gap-2 text-[11px] text-forest-ink">
+          <Truck size={14} className="text-gold" />
+          <span>Delivery is on us — every order ships free</span>
+        </div>
+      </div>
+    );
+  }
+
+  const threshold = Math.max(0, delivery.freeDeliveryThreshold);
+  const remaining = Math.max(0, threshold - subtotal);
+  const progress = threshold > 0 ? Math.min(100, Math.round((subtotal / threshold) * 100)) : 100;
 
   return (
     <div className="rounded-xl border border-edge-soft bg-surface-soft/60 px-4 py-3">
@@ -106,7 +123,7 @@ function useDrawerFocus(open: boolean, triggerId: string) {
   return ref;
 }
 
-function CartDrawer() {
+function CartDrawer({ delivery }: { delivery: StoreDeliverySettings }) {
   const open = useUI((s) => s.cartOpen);
   const closeAll = useUI((s) => s.closeAll);
   const items = useCart((s) => s.items);
@@ -145,7 +162,7 @@ function CartDrawer() {
           </div>
         ) : (
           <>
-            <ShippingProgress subtotal={subtotal} />
+            <ShippingProgress subtotal={subtotal} delivery={delivery} />
             <div className="mt-2">
               {items.map((item) => (
                 <div key={item.key} className="flex gap-4 border-b border-edge-soft py-5">

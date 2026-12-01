@@ -3,18 +3,24 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { Overlays } from "@/components/layout/Overlays";
+import { getStoreSettings } from "@/lib/settings";
 
-export default function StoreLayout({
+export default async function StoreLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const settings = await getStoreSettings();
+
   return (
     <>
       <LegacyHashRedirect />
-      <Header />
+      <Header
+        deliveryEnabled={settings.deliveryEnabled}
+        freeDeliveryThreshold={settings.freeDeliveryThreshold}
+      />
       <main id="app">{children}</main>
-      <Footer />
-      <WhatsAppFloat />
-      <Overlays />
+      <Footer settings={settings} />
+      <WhatsAppFloat whatsapp={settings.whatsapp} />
+      <Overlays delivery={settings} />
     </>
   );
 }

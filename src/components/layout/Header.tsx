@@ -11,11 +11,18 @@ import { cartCount, useCart } from "@/lib/cart-store";
 import { useWishlist } from "@/lib/wishlist-store";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
+import { naira } from "@/lib/format";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
 const POPULAR_SEARCHES = ["Bracelets", "Pearls", "Custom name", "Gift sets"];
 
-export function Header() {
+export function Header({
+  deliveryEnabled = true,
+  freeDeliveryThreshold = 50_000,
+}: {
+  deliveryEnabled?: boolean;
+  freeDeliveryThreshold?: number;
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const items = useCart((s) => s.items);
@@ -44,7 +51,11 @@ export function Header() {
     <header className="storefront-only sticky top-0 z-50">
       <div className="bg-forest-dark text-cream/85">
         <div className="container-page flex h-9 items-center justify-center gap-3 overflow-hidden text-[9.5px] font-medium uppercase tracking-[0.2em] sm:text-[10px]">
-          <span className="hidden sm:inline">Free Lagos delivery over ₦50,000</span>
+          <span className="hidden sm:inline">
+            {deliveryEnabled
+              ? `Free Lagos delivery from ${naira(freeDeliveryThreshold)}`
+              : "Free delivery on every order"}
+          </span>
           <span className="bead hidden !h-1 !w-1 sm:inline-block" />
           <span>Handcrafted in Nigeria</span>
           <span className="bead !h-1 !w-1" />
