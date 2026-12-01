@@ -62,6 +62,19 @@ export type Discount = {
   created_at?: string;
 };
 
+export type StoreDeliverySettings = {
+  deliveryEnabled: boolean;
+  homeDeliveryFee: number;
+  pickupFee: number;
+  freeDeliveryThreshold: number;
+};
+
+export type StoreSettings = StoreDeliverySettings & {
+  whatsapp: string;
+  phone: string;
+  address: string;
+};
+
 export type Subscriber = { email: string; created_at?: string };
 
 export type SignupUser = {

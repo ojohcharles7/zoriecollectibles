@@ -3,7 +3,11 @@ import "server-only";
 import { getServerSupabase } from "./supabase/server";
 import { getAdminClient } from "./supabase/admin";
 import { normalizeProduct } from "./catalog";
-import type { Discount, Order, Product, SignupUser } from "./types";
+import {
+  DEFAULT_STORE_SETTINGS,
+  normalizeStoreSettings,
+} from "./settings";
+import type { Discount, Order, Product, SignupUser, StoreSettings } from "./types";
 
 type Row = Record<string, unknown>;
 
@@ -96,4 +100,15 @@ export async function getAdminOrder(id: string): Promise<Order | null> {
   if (!supabase) return null;
   const { data } = await supabase.from("orders").select("*").eq("id", id).maybeSingle();
   return data ? normalizeOrder(data as Row) : null;
+}
+
+export async function getAdminStoreSettings(): Promise<StoreSettings> {
+  const supabase = await adminDb();
+  if (!supabase) return DEFAULT_STORE_SETTINGS;
+  const { data } = await supabase
+    .from("store_settings")
+    .select("*")
+    .eq("id", 1)
+    .maybeSingle();
+  return normalizeStoreSettings(data as Row);
 }

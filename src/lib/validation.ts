@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ORDER_STATUSES, DELIVERY_METHODS } from "./constants";
+import { phoneDigits } from "./format";
 
 export const emailSchema = z.string().trim().toLowerCase().email().max(200);
 
@@ -56,6 +57,26 @@ export const discountSchema = z.object({
   code: z.string().trim().toUpperCase().min(2).max(30),
   pct: z.coerce.number().int().min(1).max(100),
   active: z.boolean().optional(),
+});
+
+const feeSchema = z.coerce.number().int().min(0).max(10_000_000);
+
+export const storeSettingsSchema = z.object({
+  deliveryEnabled: z.boolean(),
+  homeDeliveryFee: feeSchema,
+  pickupFee: feeSchema,
+  freeDeliveryThreshold: feeSchema,
+  whatsapp: z
+    .string()
+    .trim()
+    .min(7)
+    .max(40)
+    .transform((value) => phoneDigits(value))
+    .refine((value) => value.length >= 10 && value.length <= 15, {
+      message: "Enter a valid WhatsApp number with country code.",
+    }),
+  phone: z.string().trim().min(5).max(40),
+  address: z.string().trim().min(3).max(200),
 });
 
 export const statusSchema = z.object({

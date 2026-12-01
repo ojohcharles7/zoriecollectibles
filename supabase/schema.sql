@@ -44,6 +44,23 @@ create table if not exists public.discounts (
   active   boolean default true
 );
 
+-- STORE SETTINGS — one singleton row managed from Admin → Settings
+create table if not exists public.store_settings (
+  id                      integer primary key default 1 check (id = 1),
+  delivery_enabled        boolean not null default true,
+  home_delivery_fee       integer not null default 10000,
+  pickup_fee              integer not null default 4000,
+  free_delivery_threshold integer not null default 50000,
+  whatsapp                text not null default '2348169577178',
+  phone                   text not null default '+234 816 957 7178',
+  address                 text not null default 'Lagos, Nigeria',
+  updated_at              timestamptz not null default now()
+);
+
+insert into public.store_settings (id)
+values (1)
+on conflict (id) do nothing;
+
 -- NEWSLETTER SUBSCRIBERS
 create table if not exists public.subscribers (
   email      text primary key,
@@ -190,6 +207,7 @@ create policy "product images owner delete" on storage.objects
 alter table public.products enable row level security;
 alter table public.orders enable row level security;
 alter table public.discounts enable row level security;
+alter table public.store_settings enable row level security;
 alter table public.subscribers enable row level security;
 alter table public.contact_messages enable row level security;
 alter table public.email_queue enable row level security;
@@ -226,6 +244,14 @@ drop policy if exists "discounts public read" on public.discounts;
 drop policy if exists "discounts owner write" on public.discounts;
 create policy "discounts public read" on public.discounts for select using (true);
 create policy "discounts owner write" on public.discounts for all
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
+  with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
+-- store settings: anyone can read; only the owner writes
+drop policy if exists "store settings public read" on public.store_settings;
+drop policy if exists "store settings owner write" on public.store_settings;
+create policy "store settings public read" on public.store_settings for select using (true);
+create policy "store settings owner write" on public.store_settings for all
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
   with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 

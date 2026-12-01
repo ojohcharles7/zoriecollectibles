@@ -11,6 +11,7 @@ import {
   Mail,
   Menu,
   Package,
+  Settings,
   ShoppingBag,
   Tag,
   Users,
@@ -28,6 +29,7 @@ const TABS = [
   { href: "/admin/discounts", label: "Discounts", icon: Tag },
   { href: "/admin/newsletter", label: "Newsletter", icon: Mail },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },
+  { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
