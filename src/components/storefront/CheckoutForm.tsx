@@ -68,7 +68,7 @@ export function CheckoutForm({ user, profile }: Props) {
       return;
     }
     try {
-      const response = await fetch("/api/discounts");
+      const response = await fetch("/api/discounts", { cache: "no-store" });
       const data = await response.json();
       const match = (data.discounts as Discount[] | undefined)?.find(
         (item) => item.code.toUpperCase() === code && item.active,

@@ -9,7 +9,7 @@ export function useProducts() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/products")
+    fetch("/api/products", { cache: "no-store" })
       .then((response) => response.json())
       .then((data) => {
         if (active && Array.isArray(data?.products)) setProducts(data.products);

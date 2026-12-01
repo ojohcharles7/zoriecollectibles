@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { getAdminApiContext } from "@/lib/admin-api";
 import { productSchema } from "@/lib/validation";
 import { sameOrigin } from "@/lib/rate-limit";
 import { uid } from "@/lib/utils";
+
+function revalidateStorefront(id?: string) {
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath("/custom");
+  if (id) revalidatePath(`/product/${id}`);
+}
 
 async function adminContext() {
   const { client, error } = await getAdminApiContext();
@@ -54,6 +62,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  revalidateStorefront(id);
+
   return NextResponse.json({ ok: true, product: data });
 }
 
@@ -80,5 +90,6 @@ export async function DELETE(request: Request) {
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
+  revalidateStorefront(body.id);
   return NextResponse.json({ ok: true });
 }
