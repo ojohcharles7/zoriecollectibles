@@ -99,18 +99,18 @@ export default async function HomePage() {
                 <Poinsettia className="pointer-events-none absolute -top-10 -right-2 h-24 w-24 rotate-12 sm:-right-4 sm:h-28 sm:w-28" />
               </>
             ) : null}
-            <div className="mb-6 flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-cream/65">
+            <div className="mb-6 flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-cream/85">
               <span className="bead" />
               <span className="bead bg-cream" />
               <span className="bead" />
               <span className="ml-1">Handcrafted Bead Jewellery</span>
             </div>
-            <h1 className="serif text-[2.75rem] leading-[1.04] sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="serif text-[2.75rem] leading-[1.04] text-cream sm:text-6xl lg:text-[4.25rem]">
               Jewellery That
               <br />
               <span className="italic text-gold-light">Tells Your Story.</span>
             </h1>
-            <p className="mt-6 max-w-md leading-relaxed text-cream/80">
+            <p className="mt-6 max-w-md leading-relaxed text-cream/95">
               Welcome to Zorie Collectibles, where beauty meets meaning. Carefully curated
               bead jewellery and unique accessories, crafted with quality, simplicity and
               individuality in mind.
@@ -123,11 +123,11 @@ export default async function HomePage() {
                 Design Yours
               </Link>
             </div>
-            <div className="mt-9 grid grid-cols-3 gap-4 border-t border-cream/15 pt-6">
+            <div className="mt-9 grid grid-cols-3 gap-4 border-t border-cream/20 pt-6">
               {HERO_TRUST.map(({ icon: Icon, label }) => (
                 <div key={label} className="flex items-center gap-2">
                   <Icon size={15} className="text-gold-light" />
-                  <span className="text-[10px] uppercase tracking-[0.12em] text-cream/65">
+                  <span className="text-[10px] uppercase tracking-[0.12em] text-cream/85">
                     {label}
                   </span>
                 </div>
@@ -155,7 +155,7 @@ export default async function HomePage() {
               <div className="text-[9px] uppercase tracking-[0.2em] text-forest-dark/55">Studio</div>
               <div className="serif text-lg leading-tight">Made in Lagos</div>
             </div>
-            <div className="absolute -right-2 top-5 rounded-full border border-gold/40 bg-forest-dark/80 px-4 py-2 text-[9px] uppercase tracking-[0.18em] text-cream backdrop-blur sm:-right-4">
+            <div className="absolute -right-2 top-5 rounded-full border border-gold/45 bg-forest-dark/95 px-4 py-2 text-[9px] uppercase tracking-[0.18em] text-cream shadow-lg sm:-right-4">
               Small batch
             </div>
             {christmas ? (
