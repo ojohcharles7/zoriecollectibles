@@ -90,9 +90,11 @@ export function PromoBanner() {
         alt=""
         fill
         priority
-        sizes="100vw"
-        className="object-contain object-center sm:object-cover"
+        quality={100}
+        sizes="(max-width: 640px) 100vw, 905px"
+        className="object-contain object-center"
       />
+      <div className="absolute inset-0 bg-forest-dark/45" aria-hidden />
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         {SNOWFLAKES.map((flake, index) => (
           <Snowflake
