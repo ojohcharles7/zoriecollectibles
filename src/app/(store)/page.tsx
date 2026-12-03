@@ -14,7 +14,8 @@ import { getStoreSettings } from "@/lib/settings";
 import { PromoBanner } from "@/components/storefront/PromoBanner";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { TestimonialRotator } from "@/components/storefront/TestimonialRotator";
-import { FlowerAccent } from "@/components/storefront/FlowerAccent";
+import { Poinsettia, HollySprig } from "@/components/storefront/ChristmasFlorals";
+import { isChristmasSeason } from "@/lib/holiday";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -49,6 +50,7 @@ const HERO_TRUST: { icon: typeof Sparkles; label: string }[] = [
 export default async function HomePage() {
   const products = await getProducts();
   const settings = await getStoreSettings();
+  const christmas = isChristmasSeason();
   const featured = products.slice(0, 4);
   const arrivals = products.filter((p) => p.tags.includes("new")).slice(0, 8);
   const bestsellers = products.filter((p) => p.tags.includes("bestseller")).slice(0, 8);
@@ -90,7 +92,13 @@ export default async function HomePage() {
           aria-hidden
         />
         <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
-          <div>
+          <div className="relative">
+            {christmas ? (
+              <>
+                <HollySprig className="pointer-events-none absolute -top-8 -left-6 h-16 w-auto -rotate-12 sm:-left-7 sm:h-20" />
+                <Poinsettia className="pointer-events-none absolute -top-10 -right-2 h-24 w-24 rotate-12 sm:-right-4 sm:h-28 sm:w-28" />
+              </>
+            ) : null}
             <div className="mb-6 flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-cream/65">
               <span className="bead" />
               <span className="bead bg-cream" />
@@ -128,7 +136,6 @@ export default async function HomePage() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <FlowerAccent className="absolute -top-7 -left-5 z-10 h-24 w-24 sm:-top-9 sm:-left-8 sm:h-32 sm:w-32 lg:h-40 lg:w-40" />
             <div
               className="absolute -inset-3 hidden rounded-[2.2rem] border border-gold/25 sm:block"
               aria-hidden
