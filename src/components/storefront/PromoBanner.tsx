@@ -91,20 +91,7 @@ export function PromoBanner() {
         fill
         priority
         sizes="100vw"
-        className="object-contain object-center brightness-[1.2] saturate-[1.35] sm:object-cover"
-      />
-      <div className="absolute inset-0 bg-forest-dark/55" aria-hidden />
-      <div
-        className="absolute inset-0 mix-blend-screen"
-        aria-hidden
-        style={{
-          background:
-            "radial-gradient(circle at 50% 24%, rgba(216,188,114,0.32) 0, rgba(216,188,114,0.1) 42%, transparent 72%), radial-gradient(circle at 50% 110%, rgba(184,145,47,0.18) 0, transparent 55%)",
-        }}
-      />
-      <div
-        className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/40"
-        aria-hidden
+        className="object-contain object-center sm:object-cover"
       />
       <div className="pointer-events-none absolute inset-0" aria-hidden>
         {SNOWFLAKES.map((flake, index) => (
