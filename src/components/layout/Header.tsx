@@ -13,18 +13,15 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import { naira } from "@/lib/format";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { SantaHat } from "./SantaHat";
 
 const POPULAR_SEARCHES = ["Bracelets", "Pearls", "Custom name", "Gift sets"];
 
 export function Header({
   deliveryEnabled = true,
   freeDeliveryThreshold = 50_000,
-  christmas = false,
 }: {
   deliveryEnabled?: boolean;
   freeDeliveryThreshold?: number;
-  christmas?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -86,9 +83,6 @@ export function Header({
                 priority
                 className="h-6 w-auto sm:h-11"
               />
-              {christmas ? (
-                <SantaHat className="pointer-events-none absolute inset-0 h-full w-full" />
-              ) : null}
             </span>
             <span
               className="serif text-[13px] leading-none tracking-wide text-forest-ink sm:text-2xl lg:text-[1.7rem]"
