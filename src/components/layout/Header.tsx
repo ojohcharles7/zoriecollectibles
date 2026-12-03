@@ -77,18 +77,16 @@ export function Header() {
               onClick={closeAll}
               className="group flex select-none items-center gap-2.5"
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream/90 p-1.5 ring-1 ring-gold/25 transition group-hover:ring-gold/50 sm:h-11 sm:w-11">
-                <span className="relative block w-full">
-                  <Image
-                    src="/logo.png"
-                    alt="Zorie Collectibles"
-                    width={277}
-                    height={197}
-                    priority
-                    className="h-auto w-full"
-                  />
-                  <SantaHat className="pointer-events-none absolute inset-0 h-full w-full" />
-                </span>
+              <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream/90 p-1.5 ring-1 ring-gold/25 transition group-hover:ring-gold/50 sm:h-11 sm:w-11">
+                <Image
+                  src="/logo.png"
+                  alt="Zorie Collectibles"
+                  width={277}
+                  height={197}
+                  priority
+                  className="h-auto w-full"
+                />
+                <SantaHat className="pointer-events-none absolute -top-[24px] left-1/2 z-10 w-[135%] -translate-x-1/2 -rotate-6 sm:-top-[27px]" />
               </span>
               <span
                 className="serif hidden text-[1.35rem] leading-none tracking-wide text-forest-ink sm:block lg:text-[1.5rem]"
