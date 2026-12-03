@@ -11,7 +11,7 @@ import { cartCount, useCart } from "@/lib/cart-store";
 import { useWishlist } from "@/lib/wishlist-store";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
-import { naira } from "@/lib/format";
+import { SantaHat } from "./SantaHat";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
 const POPULAR_SEARCHES = ["Bracelets", "Pearls", "Custom name", "Gift sets"];
@@ -19,13 +19,7 @@ const POPULAR_SEARCHES = ["Bracelets", "Pearls", "Custom name", "Gift sets"];
 const ICON_BUTTON =
   "flex h-10 w-10 items-center justify-center rounded-full border border-edge/70 bg-surface/55 text-ink transition duration-300 hover:-translate-y-0.5 hover:border-gold/60 hover:text-gold hover:shadow-[0_10px_24px_-16px_rgba(236,156,89,0.9)]";
 
-export function Header({
-  deliveryEnabled = true,
-  freeDeliveryThreshold = 50_000,
-}: {
-  deliveryEnabled?: boolean;
-  freeDeliveryThreshold?: number;
-}) {
+export function Header() {
   const pathname = usePathname();
   const router = useRouter();
   const items = useCart((s) => s.items);
@@ -57,12 +51,6 @@ export function Header({
       <div className="relative bg-forest-dark">
         <div className="container-page flex h-9 items-center justify-center gap-3 overflow-hidden text-[9px] font-medium uppercase tracking-[0.22em] text-cream/75 sm:text-[10px]">
           <Sparkles size={11} className="hidden shrink-0 text-gold-light sm:block" />
-          <span>
-            {deliveryEnabled
-              ? `Free Lagos delivery from ${naira(freeDeliveryThreshold)}`
-              : "Free delivery on every order"}
-          </span>
-          <span className="bead !h-1 !w-1" />
           <span>Handcrafted in Nigeria</span>
           <span className="hidden sm:inline">
             <span className="bead mr-3 !h-1 !w-1" />
@@ -90,14 +78,17 @@ export function Header({
               className="group flex select-none items-center gap-2.5"
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cream/90 p-1.5 ring-1 ring-gold/25 transition group-hover:ring-gold/50 sm:h-11 sm:w-11">
-                <Image
-                  src="/logo.png"
-                  alt="Zorie Collectibles"
-                  width={277}
-                  height={197}
-                  priority
-                  className="h-auto w-full"
-                />
+                <span className="relative block w-full">
+                  <Image
+                    src="/logo.png"
+                    alt="Zorie Collectibles"
+                    width={277}
+                    height={197}
+                    priority
+                    className="h-auto w-full"
+                  />
+                  <SantaHat className="pointer-events-none absolute inset-0 h-full w-full" />
+                </span>
               </span>
               <span
                 className="serif hidden text-[1.35rem] leading-none tracking-wide text-forest-ink sm:block lg:text-[1.5rem]"
