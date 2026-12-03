@@ -13,15 +13,18 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import { naira } from "@/lib/format";
 import { ThemeSwitcher } from "./ThemeSwitcher";
+import { SantaHat } from "./SantaHat";
 
 const POPULAR_SEARCHES = ["Bracelets", "Pearls", "Custom name", "Gift sets"];
 
 export function Header({
   deliveryEnabled = true,
   freeDeliveryThreshold = 50_000,
+  christmas = false,
 }: {
   deliveryEnabled?: boolean;
   freeDeliveryThreshold?: number;
+  christmas?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -80,14 +83,19 @@ export function Header({
             onClick={closeAll}
             className="-ml-1 flex select-none flex-col items-center gap-0.5 sm:-ml-2 sm:flex-row sm:gap-2.5"
           >
-            <Image
-              src="/logo.png"
-              alt="Zorie Collectibles"
-              width={277}
-              height={197}
-              priority
-              className="h-6 w-auto sm:h-11"
-            />
+            <span className="relative inline-flex shrink-0">
+              <Image
+                src="/logo.png"
+                alt="Zorie Collectibles"
+                width={277}
+                height={197}
+                priority
+                className="h-6 w-auto sm:h-11"
+              />
+              {christmas ? (
+                <SantaHat className="pointer-events-none absolute inset-0 h-full w-full" />
+              ) : null}
+            </span>
             <span
               className="serif text-[13px] leading-none tracking-wide text-forest-ink sm:text-2xl lg:text-[1.7rem]"
               style={{ letterSpacing: ".03em" }}
