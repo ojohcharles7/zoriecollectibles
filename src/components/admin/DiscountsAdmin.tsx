@@ -14,12 +14,23 @@ export function DiscountsAdmin({ discounts }: { discounts: Discount[] }) {
 
   async function create(event: FormEvent) {
     event.preventDefault();
+    const normalizedCode = code.trim().toUpperCase();
+    const pctValue = Number(pct);
+    if (normalizedCode.length < 2) {
+      toast.error("Enter a code with at least 2 characters.");
+      return;
+    }
+    if (!Number.isInteger(pctValue) || pctValue < 1 || pctValue > 100) {
+      toast.error("Enter a whole-number percentage from 1 to 100.");
+      return;
+    }
+
     setBusy(true);
     try {
       const response = await fetch("/api/admin/discounts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, pct: Number(pct), active }),
+        body: JSON.stringify({ code: normalizedCode, pct: pctValue, active }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error || "Could not create code.");
