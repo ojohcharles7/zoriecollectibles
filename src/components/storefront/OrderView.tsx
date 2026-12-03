@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { useOrderUpdates } from "@/lib/use-order-updates";
@@ -34,7 +35,19 @@ export function OrderView({
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const previousStatus = useRef<string | null>(null);
+
+  async function copyAccountNumber() {
+    try {
+      await navigator.clipboard.writeText(OPAY.accountNumber);
+      setCopied(true);
+      toast.success("Account number copied");
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy account number.");
+    }
+  }
 
   const load = useCallback(async () => {
     const supabase = getBrowserClient();
@@ -154,17 +167,71 @@ export function OrderView({
       </div>
 
       {isAwaiting ? (
-        <div className="mb-6 rounded-[26px] border border-gold/40 bg-gold-pale/60 p-5">
-          <div className="font-semibold text-forest-ink mb-1">Complete your OPay transfer</div>
-          <p className="text-muted-strong text-sm mb-3">
+        <div className="mb-6 rounded-[26px] border border-[#1dcf9f]/35 bg-[#1dcf9f]/[0.07] p-5">
+          <div className="mb-1 font-semibold text-forest-ink">Complete your OPay transfer</div>
+          <p className="mb-4 text-sm text-muted-strong">
             Transfer <b>{naira(order.total)}</b> to the OPay account below, then send your proof of payment:
           </p>
-          <div className="text-sm mb-4">
-            <span className="text-muted">Account Name:</span> <b>{OPAY.accountName}</b>
-            <br />
-            <span className="text-muted">Account Number:</span>{" "}
-            <b className="tracking-wider">{OPAY.accountNumber}</b> · <span className="text-muted">Bank:</span> OPay
+
+          <div className="relative mb-4 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1dcf9f] via-[#06a66c] to-[#046c47] p-5 text-white shadow-[0_18px_40px_-20px_rgba(6,166,108,0.85)]">
+            <div
+              className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/15"
+              aria-hidden
+            />
+            <div
+              className="pointer-events-none absolute -bottom-12 right-8 h-28 w-28 rounded-full bg-white/10"
+              aria-hidden
+            />
+
+            <div className="relative flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-[#06a66c] shadow-sm">
+                  <span className="h-3.5 w-3.5 rounded-full border-[3px] border-[#06a66c]" />
+                </span>
+                <span className="text-base font-bold tracking-tight">OPay</span>
+              </div>
+              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/95 backdrop-blur-sm">
+                Bank Transfer
+              </span>
+            </div>
+
+            <div className="relative mt-5">
+              <div className="text-[10px] uppercase tracking-[0.16em] text-white/75">
+                Account Number
+              </div>
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-2xl font-bold tracking-[0.14em] tabular-nums sm:text-[1.65rem]">
+                  {OPAY.accountNumber}
+                </span>
+                <button
+                  type="button"
+                  onClick={copyAccountNumber}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/30"
+                >
+                  {copied ? <Check size={13} /> : <Copy size={13} />}
+                  {copied ? "Copied" : "Copy"}
+                </button>
+              </div>
+            </div>
+
+            <div className="relative mt-5 grid grid-cols-2 gap-3 border-t border-white/20 pt-3.5 text-xs sm:grid-cols-3">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.14em] text-white/75">
+                  Account Name
+                </div>
+                <div className="mt-0.5 font-semibold text-white">{OPAY.accountName}</div>
+              </div>
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.14em] text-white/75">Bank</div>
+                <div className="mt-0.5 font-semibold text-white">OPay</div>
+              </div>
+              <div className="col-span-2 sm:col-span-1 sm:text-right">
+                <div className="text-[10px] uppercase tracking-[0.14em] text-white/75">Amount</div>
+                <div className="mt-0.5 font-semibold text-white">{naira(order.total)}</div>
+              </div>
+            </div>
           </div>
+
           <div className="flex flex-wrap gap-3">
             <a
               href={`https://wa.me/${whatsapp || STORE.whatsapp}?text=${encodeURIComponent(`Hi Zorie Collectibles! I just paid ${naira(order.total)} for order ${order.id} via OPay transfer.`)}`}
