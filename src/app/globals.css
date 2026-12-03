@@ -303,6 +303,17 @@ html[data-theme="dark"] .skeleton::after {
   border-color: rgba(156, 119, 33, 0.7);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 34px -12px rgba(158, 121, 34, 0.7), 0 0 0 4px rgba(184, 145, 47, 0.12);
 }
+.btn-green {
+  background: linear-gradient(135deg, #47b85a 0%, #2f9140 55%, #237130 100%);
+  color: #fff;
+  border: 1px solid rgba(35, 113, 48, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 28px -12px rgba(35, 113, 48, 0.6);
+}
+.btn-green:hover {
+  background: linear-gradient(135deg, #55c968 0%, #38a04a 55%, #2a8240 100%);
+  border-color: rgba(35, 113, 48, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 14px 34px -12px rgba(35, 113, 48, 0.7), 0 0 0 4px rgba(47, 145, 64, 0.14);
+}
 .btn-forest {
   background: linear-gradient(135deg, #6b4a2b 0%, #543a26 55%, #3e2a1a 100%);
   color: #fff;

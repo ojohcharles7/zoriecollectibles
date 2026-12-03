@@ -34,23 +34,20 @@ const SNOWFLAKES = [
   { className: "left-[45%] top-[5%] h-5 w-5", delay: "1.2s" },
 ] as const;
 
-function saleEnd(): Date {
-  const end = new Date();
-  end.setMonth(11); // December
-  end.setDate(23);
-  end.setHours(23, 59, 59, 999);
-  return end;
-}
-
-function useCountdown(target: Date) {
+function useCountdown() {
   const [remaining, setRemaining] = useState(0);
 
   useEffect(() => {
-    const tick = () => setRemaining(target.getTime() - Date.now());
+    const end = new Date();
+    end.setMonth(11); // December
+    end.setDate(23);
+    end.setHours(23, 59, 59, 999);
+
+    const tick = () => setRemaining(end.getTime() - Date.now());
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [target.getTime()]);
+  }, []);
 
   const total = Math.max(0, remaining);
   return {
@@ -64,7 +61,7 @@ function useCountdown(target: Date) {
 export function PromoBanner() {
   const hydrated = useHydrated();
   const [copied, setCopied] = useState(false);
-  const { days, hours, minutes, seconds } = useCountdown(saleEnd());
+  const { days, hours, minutes, seconds } = useCountdown();
 
   if (!isHolidaySale()) return null;
 
@@ -199,11 +196,8 @@ export function PromoBanner() {
           </div>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/shop" className="btn btn-gold btn-lg">
-              Shop the Sale <ArrowRight size={16} />
-            </Link>
-            <Link href="/custom" className="btn btn-outline-cream btn-lg">
-              Design Yours
+            <Link href="/shop" className="btn btn-green btn-lg">
+              Shop Now <ArrowRight size={16} />
             </Link>
           </div>
 
