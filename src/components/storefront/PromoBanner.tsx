@@ -91,7 +91,7 @@ export function PromoBanner() {
         fill
         priority
         sizes="100vw"
-        className="object-cover object-center brightness-[1.2] saturate-[1.35]"
+        className="object-contain object-center brightness-[1.2] saturate-[1.35] sm:object-cover"
       />
       <div className="absolute inset-0 bg-forest-dark/55" aria-hidden />
       <div
