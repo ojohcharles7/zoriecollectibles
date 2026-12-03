@@ -243,17 +243,13 @@ section.bg-gold-pale {
 @layer components {
 .container-page {
   width: 100%;
-  max-width: 120rem;
+  max-width: 80rem;
   margin-inline: auto;
-  padding-inline: 1rem;
+  padding-inline: 1.25rem;
 }
 @media (min-width: 640px) {
   .container-page { padding-inline: 1.5rem; }
 }
-@media (min-width: 1024px) {
-  .container-page { padding-inline: 2rem; }
-}
-
 .eyebrow {
   font-family: var(--font-sans);
   font-size: 0.68rem;
