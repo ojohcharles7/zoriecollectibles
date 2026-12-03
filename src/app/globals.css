@@ -248,16 +248,6 @@ html[data-theme="dark"] .skeleton::after {
   50% { transform: translateY(-8px); }
 }
 
-.tree-sway {
-  animation: tree-sway 7s ease-in-out infinite;
-  transform-origin: 50% 100%;
-  will-change: transform;
-}
-@keyframes tree-sway {
-  0%, 100% { transform: rotate(-1.6deg); }
-  50% { transform: rotate(1.6deg); }
-}
-
 .btn {
   font-family: var(--font-sans);
   font-weight: 600;
