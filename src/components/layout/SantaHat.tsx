@@ -39,7 +39,7 @@ export function SantaHat({ className }: { className?: string }) {
         </filter>
       </defs>
 
-      <g transform="translate(144 77) scale(1.5) translate(-144 -77)">
+      <g transform="translate(144 77) scale(1.8) translate(-144 -77)">
         <g transform="translate(0 3) rotate(-14 144 62)" filter="url(#zc-santa-shadow)">
           {/* Cap body */}
           <path
