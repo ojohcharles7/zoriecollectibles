@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 import {
@@ -87,19 +88,25 @@ export function PromoBanner() {
 
   return (
     <section className="relative overflow-hidden border-y border-gold-light/20 bg-forest-dark text-cream">
+      <Image
+        src="/images/promo-bg.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center"
+      />
+      <div className="absolute inset-0 bg-forest-dark/65" aria-hidden />
+      <div
+        className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/45"
+        aria-hidden
+      />
       <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div
-          className="absolute inset-0 opacity-[0.22]"
-          style={{
-            background:
-              "radial-gradient(circle at 14% 18%, var(--gold) 0, transparent 44%), radial-gradient(circle at 86% 82%, var(--gold) 0, transparent 44%), radial-gradient(circle at 50% 108%, var(--gold-light) 0, transparent 55%)",
-          }}
-        />
         {SNOWFLAKES.map((flake, index) => (
           <Snowflake
             key={index}
             strokeWidth={1}
-            className={`absolute ${flake.className} animate-pulse text-gold-light/30`}
+            className={`absolute ${flake.className} animate-pulse text-gold-light/25`}
             style={{ animationDelay: flake.delay }}
           />
         ))}
