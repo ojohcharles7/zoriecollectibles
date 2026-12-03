@@ -51,18 +51,23 @@ export function Footer({ settings = DEFAULT_STORE_SETTINGS }: { settings?: Store
       id="contact"
       className="storefront-only relative mt-24 overflow-hidden bg-forest-dark text-cream"
     >
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(1000px 420px at 8% 0%, rgba(184,145,47,0.18), transparent 62%), radial-gradient(900px 420px at 92% 100%, rgba(184,145,47,0.10), transparent 60%)",
+            "radial-gradient(1000px 460px at 8% 0%, rgba(236,156,89,0.22), transparent 62%), radial-gradient(900px 460px at 92% 100%, rgba(236,156,89,0.12), transparent 60%)",
         }}
       />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-16 left-1/2 -translate-x-1/2 select-none whitespace-nowrap serif text-[24vw] italic leading-none text-cream/[0.035]"
+      >
+        Zorie
+      </div>
 
       <div className="container-page relative">
-        {/* Main columns */}
         <div className="grid gap-12 py-14 sm:grid-cols-2 lg:grid-cols-[1.45fr_0.95fr_0.95fr_1.15fr] lg:gap-10 lg:py-16">
           <div>
             <Link
@@ -70,7 +75,7 @@ export function Footer({ settings = DEFAULT_STORE_SETTINGS }: { settings?: Store
               aria-label="Zorie Collectibles — home"
               className="group inline-flex items-center gap-3"
             >
-              <span className="grid h-16 w-16 place-items-center rounded-full bg-cream p-2.5 shadow-[0_14px_30px_-16px_rgba(0,0,0,0.8)] ring-1 ring-gold/40 transition group-hover:ring-gold/70">
+              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-cream p-2.5 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.85)] ring-1 ring-gold/40 transition group-hover:ring-gold/70">
                 <Image
                   src="/logo.png"
                   alt=""
@@ -154,11 +159,10 @@ export function Footer({ settings = DEFAULT_STORE_SETTINGS }: { settings?: Store
           </div>
         </div>
 
-        {/* Trust strip */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-7 border-t border-cream/10 py-9 md:grid-cols-4">
+        <div className="grid gap-6 border-t border-cream/10 py-9 lg:grid-cols-[1fr_1fr_1fr_1.2fr] lg:gap-8">
           {TRUST.map(([Icon, title, copy]) => (
             <div key={title} className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-cream/15 bg-cream/[0.04] text-gold-light">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-cream/15 bg-cream/[0.05] text-gold-light">
                 <Icon size={16} />
               </span>
               <div>
@@ -169,7 +173,8 @@ export function Footer({ settings = DEFAULT_STORE_SETTINGS }: { settings?: Store
               </div>
             </div>
           ))}
-          <div className="col-span-2 md:col-span-1">
+
+          <div className="glass-dark rounded-2xl p-4 lg:col-span-1">
             <div className="mb-2 flex items-center justify-between gap-2">
               <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-gold-light">
                 The Zorie Letter
@@ -192,7 +197,6 @@ export function Footer({ settings = DEFAULT_STORE_SETTINGS }: { settings?: Store
           </div>
         </div>
 
-        {/* Bottom bar */}
         <div className="flex flex-col items-center gap-3 border-t border-cream/10 py-4 text-[10px] tracking-[0.12em] text-cream/55 sm:flex-row sm:justify-between">
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
             <span>© {new Date().getFullYear()} Zorie Collectibles</span>

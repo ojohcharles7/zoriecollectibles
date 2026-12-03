@@ -280,7 +280,12 @@ export function AuthForm({ nextPath = "/account" }: { nextPath?: string }) {
 
   return (
     <Container className="max-w-md py-14 sm:py-16">
-      <div className="surface-card p-6 sm:p-8">
+      <div className="glass relative overflow-hidden rounded-[28px] p-6 sm:p-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-gold/20 blur-3xl"
+        />
+        <div className="relative">
         <div className="mb-7 text-center">
           <div className="eyebrow mb-2">
             {mode === "forgot" ? "Account Recovery" : "Welcome Back"}
@@ -309,7 +314,7 @@ export function AuthForm({ nextPath = "/account" }: { nextPath?: string }) {
                 className={cn(
                   "rounded-full py-2.5 text-[11px] uppercase tracking-[0.1em] transition",
                   mode === tab
-                    ? "bg-forest-dark text-cream shadow-sm"
+                    ? "bg-gradient-to-r from-[#4a2410] to-[#361608] text-cream shadow-sm"
                     : "text-muted-strong hover:text-forest-ink",
                 )}
               >
@@ -526,12 +531,12 @@ export function AuthForm({ nextPath = "/account" }: { nextPath?: string }) {
           ) : null}
 
           {error ? (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
+            <div className="rounded-2xl border border-red-300/40 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-300">
               {error}
             </div>
           ) : null}
 
-          <button className="btn btn-forest w-full" disabled={busy}>
+          <button className="btn btn-gold w-full" disabled={busy}>
             {busy
               ? "Please wait…"
               : mode === "forgot"
@@ -555,6 +560,7 @@ export function AuthForm({ nextPath = "/account" }: { nextPath?: string }) {
             </button>
           ) : null}
         </form>
+        </div>
       </div>
     </Container>
   );

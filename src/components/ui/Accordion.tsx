@@ -36,8 +36,8 @@ export function Accordion({
               <span className="serif text-lg text-ink">{item.title}</span>
               <span
                 className={cn(
-                  "grid h-7 w-7 shrink-0 place-items-center rounded-full border border-edge text-muted-strong transition",
-                  isOpen && "border-gold bg-gold text-white",
+                  "grid h-8 w-8 shrink-0 place-items-center rounded-full border border-edge text-muted-strong transition",
+                  isOpen && "border-transparent bg-gradient-to-br from-[#f8c99c] to-[#d17c33] text-[#361608]",
                 )}
               >
                 {isOpen ? <Minus size={13} /> : <Plus size={13} />}

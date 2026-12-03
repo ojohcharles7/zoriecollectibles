@@ -50,27 +50,33 @@ export default async function ContactPage() {
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
       />
 
-      <Container className="grid gap-10 py-14 sm:py-16 md:grid-cols-[1.05fr_0.95fr] md:gap-14">
+      <Container className="grid gap-8 py-14 sm:py-16 md:grid-cols-[1.05fr_0.95fr] md:gap-12">
         <Reveal>
-          <div className="surface-card p-6 sm:p-8">
-            <h2 className="serif text-2xl">Send us a message</h2>
-            <p className="mt-1.5 text-sm text-muted-strong">
-              We usually reply within one business day.
-            </p>
-            <div className="mt-6">
-              <ContactForm />
+          <div className="glass relative overflow-hidden rounded-[28px] p-6 sm:p-8">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-gold/20 blur-3xl"
+            />
+            <div className="mb-6">
+              <div className="eyebrow mb-2">Message us</div>
+              <h2 className="serif text-2xl">Send us a message</h2>
+              <p className="mt-1.5 text-sm text-muted-strong">
+                We usually reply within one business day.
+              </p>
             </div>
+            <ContactForm />
           </div>
         </Reveal>
 
         <Reveal delay={90}>
           <div>
+            <div className="eyebrow mb-2">Direct lines</div>
             <h2 className="serif text-2xl">Get in touch</h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 md:grid-cols-1">
               {channels.map(({ icon: Icon, label, value, href, external }) => {
                 const content = (
-                  <div className="flex items-start gap-3.5 rounded-xl border border-edge bg-surface p-4 transition hover:border-gold">
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-pale text-gold">
+                  <div className="glass-soft flex items-start gap-3.5 rounded-[20px] p-4 transition duration-300 hover:-translate-y-0.5 hover:border-gold/50">
+                    <span className="icon-tile !h-10 !w-10 !rounded-xl">
                       <Icon size={16} />
                     </span>
                     <div className="min-w-0">
@@ -96,8 +102,8 @@ export default async function ContactPage() {
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-1">
-              <div className="flex items-start gap-3.5 rounded-xl border border-edge bg-surface p-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-pale text-gold">
+              <div className="glass-soft flex items-start gap-3.5 rounded-[20px] p-4">
+                <span className="icon-tile !h-10 !w-10 !rounded-xl">
                   <Clock size={16} />
                 </span>
                 <div>
@@ -107,8 +113,8 @@ export default async function ContactPage() {
                   <div className="mt-0.5 text-sm text-forest-ink">Mon – Sat · 9am – 7pm WAT</div>
                 </div>
               </div>
-              <div className="flex items-start gap-3.5 rounded-xl border border-edge bg-surface p-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold-pale text-gold">
+              <div className="glass-soft flex items-start gap-3.5 rounded-[20px] p-4">
+                <span className="icon-tile !h-10 !w-10 !rounded-xl">
                   <PackageCheck size={16} />
                 </span>
                 <div>

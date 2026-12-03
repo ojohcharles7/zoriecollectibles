@@ -54,10 +54,10 @@ export function AccountView({
 
   return (
     <Container className="max-w-3xl py-12 sm:py-16">
-      <div className="surface-card mb-8 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+      <div className="glass mb-8 flex flex-wrap items-center justify-between gap-4 rounded-[26px] p-5 sm:p-6">
         <div className="flex items-center gap-4">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-gold-pale text-gold">
-            <UserRound size={22} />
+          <span className="icon-tile">
+            <UserRound size={20} />
           </span>
           <div>
             <h1 className="serif text-2xl leading-tight">
@@ -87,15 +87,15 @@ export function AccountView({
           ))}
         </div>
       ) : orders.length === 0 ? (
-        <div className="flex flex-col items-center rounded-2xl border border-dashed border-edge px-6 py-16 text-center">
-          <span className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-gold-pale text-gold">
+        <div className="flex flex-col items-center rounded-[26px] border border-dashed border-edge bg-surface/35 px-6 py-16 text-center">
+          <span className="icon-tile mb-4 !h-14 !w-14 !rounded-2xl">
             <ShoppingBag size={22} />
           </span>
           <p className="serif text-xl text-forest-ink">No orders yet</p>
           <p className="mt-1.5 max-w-xs text-sm text-muted-strong">
             Your first piece is waiting. Explore the collection to begin.
           </p>
-          <Link href="/shop" className="btn btn-forest btn-sm mt-5">
+          <Link href="/shop" className="btn btn-gold btn-sm mt-5">
             Start Shopping
           </Link>
         </div>
@@ -105,11 +105,11 @@ export function AccountView({
             <Link
               key={order.id}
               href={`/account/orders/${order.id}`}
-              className="group block rounded-2xl border border-edge bg-surface p-5 transition hover:border-gold hover:shadow-[0_18px_40px_-28px_rgba(92,64,51,0.5)]"
+              className="group block rounded-[22px] border border-edge bg-surface/55 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-[0_22px_50px_-30px_rgba(236,156,89,0.55)]"
             >
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-forest-ink">{order.id}</span>
-                <span className="rounded-full bg-gold-pale px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-forest-ink">
+                <span className="rounded-full border border-gold/30 bg-gold-pale px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-forest-ink">
                   {order.status}
                 </span>
               </div>

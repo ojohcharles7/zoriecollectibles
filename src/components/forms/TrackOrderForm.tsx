@@ -63,25 +63,25 @@ export function TrackOrderForm() {
             spellCheck={false}
           />
         </Field>
-        <button type="submit" className="btn btn-forest w-full" disabled={busy}>
+        <button type="submit" className="btn btn-gold w-full" disabled={busy}>
           {busy ? "Checking…" : "Track Order"}
         </button>
       </form>
 
       {error ? (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-center text-sm text-red-600">
+        <div className="mt-4 rounded-2xl border border-red-300/40 bg-red-500/10 px-3 py-2 text-center text-sm text-red-600 dark:text-red-300">
           {error}
         </div>
       ) : null}
 
       {order ? (
-        <div className="mt-6 overflow-hidden rounded-2xl border border-edge">
+        <div className="mt-6 overflow-hidden rounded-[22px] border border-edge bg-surface/40">
           <div className="flex flex-wrap items-center justify-between gap-2 bg-gold-pale/60 px-5 py-4">
             <div>
               <div className="text-[10px] uppercase tracking-[0.14em] text-muted">Order</div>
               <div className="serif text-lg text-forest-ink">{order.id}</div>
             </div>
-            <span className="rounded-full bg-forest-dark px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-cream">
+            <span className="rounded-full bg-gradient-to-br from-[#4a2410] to-[#361608] px-3 py-1 text-[10px] uppercase tracking-[0.12em] text-cream">
               {order.status}
             </span>
           </div>

@@ -86,7 +86,7 @@ export function OrderView({
   }
 
   if (loading) {
-    return <div className="text-center py-28 text-sm text-muted">Loading your order…</div>;
+    return <div className="py-28 text-center text-sm text-muted">Loading your order…</div>;
   }
 
   if (!order) {
@@ -94,7 +94,7 @@ export function OrderView({
       <Container className="max-w-md py-16 text-center">
         <h1 className="serif mb-3 text-3xl">Order not found</h1>
         <p className="mb-6 text-sm text-muted">We couldn&apos;t find that order in your account.</p>
-        <Link href="/account" className="btn btn-forest">Back to My Account</Link>
+        <Link href="/account" className="btn btn-gold">Back to My Account</Link>
       </Container>
     );
   }
@@ -106,7 +106,7 @@ export function OrderView({
   return (
     <Container className="max-w-3xl py-12 sm:py-16">
       {isNew ? (
-        <div className="mb-6 rounded-xl border border-gold/40 bg-gold-pale/70 p-4 text-sm text-forest-ink">
+        <div className="mb-6 rounded-[20px] border border-gold/40 bg-gold-pale/70 p-4 text-sm text-forest-ink">
           <b>Order confirmed.</b> Thank you, {customer.name?.split(" ")[0] || "friend"}! A
           confirmation email is on its way to {customer.email}.
         </div>
@@ -118,14 +118,14 @@ export function OrderView({
 
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
         <h1 className="serif text-3xl">Order {order.id}</h1>
-        <span className="rounded-full bg-gold-pale px-3 py-1 text-xs font-medium text-forest-ink">{order.status}</span>
+        <span className="rounded-full border border-gold/30 bg-gold-pale px-3 py-1 text-xs font-medium text-forest-ink">{order.status}</span>
       </div>
       <div className="mb-8 text-xs text-muted">
         Placed {formatDate(order.date)} · OPay (Transfer)
         {order.payref ? ` · ${order.payref}` : ""}
       </div>
 
-      <div className="surface-card mb-6 p-5">
+      <div className="glass mb-6 rounded-[26px] p-5">
         <div className="eyebrow mb-4">Delivery Status</div>
         {/cancel/i.test(order.status) ? (
           <div className="text-sm font-medium text-red-600">This order was cancelled.</div>
@@ -138,10 +138,10 @@ export function OrderView({
               return (
                 <div key={step} className="flex min-w-0 flex-1 items-start">
                   {index > 0 ? (
-                    <div className={`mt-1.5 h-0.5 min-w-2 flex-1 ${done ? "bg-gold" : "bg-surface-soft"}`} />
+                    <div className={`mt-1.5 h-0.5 min-w-2 flex-1 ${done ? "bg-gradient-to-r from-[#f8c99c] to-[#d17c33]" : "bg-edge-soft"}`} />
                   ) : null}
                   <div className="flex flex-col items-center px-1">
-                    <div className={`h-3.5 w-3.5 rounded-full border-2 ${done ? "border-gold bg-gold" : "border-edge-soft bg-page"}`} />
+                    <div className={`h-3.5 w-3.5 rounded-full border-2 ${done ? "border-gold bg-gradient-to-br from-[#f8c99c] to-[#d17c33]" : "border-edge-soft bg-page"}`} />
                     <span className={`mt-1.5 text-center text-[10px] leading-tight ${active ? "font-semibold text-forest-ink" : done ? "text-forest-ink" : "text-muted"}`}>
                       {step}
                     </span>
@@ -154,7 +154,7 @@ export function OrderView({
       </div>
 
       {isAwaiting ? (
-        <div className="mb-6 rounded-xl border border-gold/40 bg-gold-pale/60 p-4">
+        <div className="mb-6 rounded-[26px] border border-gold/40 bg-gold-pale/60 p-5">
           <div className="font-semibold text-forest-ink mb-1">Complete your OPay transfer</div>
           <p className="text-muted-strong text-sm mb-3">
             Transfer <b>{naira(order.total)}</b> to the OPay account below, then send your proof of payment:
@@ -174,14 +174,14 @@ export function OrderView({
             >
               Send proof on WhatsApp
             </a>
-            <button type="button" onClick={markPaid} disabled={busy} className="btn btn-gold btn-sm">
+            <button type="button" onClick={markPaid} disabled={busy} className="btn btn-forest btn-sm">
               {busy ? "Sending…" : "I have made payment"}
             </button>
           </div>
         </div>
       ) : null}
 
-      <div id="invoice-print" className="surface-card p-5">
+      <div id="invoice-print" className="glass rounded-[26px] p-5">
         <div className="text-center mb-5">
           <div className="serif text-2xl">
             Zorie <span className="italic text-gold">Collectibles</span>

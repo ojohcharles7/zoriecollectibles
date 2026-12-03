@@ -55,7 +55,7 @@ export default async function PolicyPage({ params }: { params: Params }) {
         ]}
       />
       <Container className="max-w-3xl py-14 sm:py-16">
-        <nav className="mb-9 flex flex-wrap gap-2">
+        <nav className="mb-8 flex flex-wrap gap-2">
           {Object.entries(POLICIES).map(([key, value]) => (
             <Link
               key={key}
@@ -67,13 +67,19 @@ export default async function PolicyPage({ params }: { params: Params }) {
             </Link>
           ))}
         </nav>
-        <div className="policy-body surface-card p-6 sm:p-9">
-          {sections.map((section) => (
-            <div key={section.heading}>
-              <h3>{section.heading}</h3>
-              <p>{section.body}</p>
-            </div>
-          ))}
+        <div className="glass relative overflow-hidden rounded-[28px] p-6 sm:p-9">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-gold/15 blur-3xl"
+          />
+          <div className="policy-body relative">
+            {sections.map((section) => (
+              <div key={section.heading}>
+                <h3>{section.heading}</h3>
+                <p>{section.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
         <p className="mt-8 text-center text-xs text-muted">
           Questions about this policy?{" "}

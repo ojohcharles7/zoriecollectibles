@@ -49,36 +49,42 @@ export function ProductDetail({ product }: { product: Product }) {
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
       <div className="lg:sticky lg:top-28 lg:self-start">
-        <div className="group relative aspect-[4/5] overflow-hidden rounded-[1.5rem] border border-frame bg-surface-soft sm:aspect-square lg:aspect-[4/5]">
-          <Image
-            src={product.img}
-            alt={product.name}
-            fill
-            priority
-            sizes="(min-width: 1024px) 46vw, 100vw"
-            className="object-cover transition duration-700 group-hover:scale-[1.04]"
-            onError={(event) => fallbackImage(event.currentTarget, product.id)}
+        <div className="relative">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-3 rounded-[2rem] border border-gold/25"
           />
-          {soldOut ? (
-            <span className="absolute left-4 top-4 rounded-full bg-[#26261F] px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] text-white">
-              Sold out
-            </span>
-          ) : null}
-          {product.customizable ? (
-            <span className="absolute right-4 top-4 rounded-full bg-forest-dark/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] text-cream backdrop-blur">
-              Personisable
-            </span>
-          ) : null}
+          <div className="group relative aspect-[4/5] overflow-hidden rounded-[1.7rem] border border-frame/70 bg-surface-soft shadow-[0_36px_80px_-48px_rgba(54,22,8,0.55)] sm:aspect-square lg:aspect-[4/5]">
+            <Image
+              src={product.img}
+              alt={product.name}
+              fill
+              priority
+              sizes="(min-width: 1024px) 46vw, 100vw"
+              className="object-cover transition duration-700 group-hover:scale-[1.04]"
+              onError={(event) => fallbackImage(event.currentTarget, product.id)}
+            />
+            {soldOut ? (
+              <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-[#1a0b04]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] text-cream backdrop-blur">
+                Sold out
+              </span>
+            ) : null}
+            {product.customizable ? (
+              <span className="absolute right-4 top-4 rounded-full border border-white/20 bg-gradient-to-br from-[#f8c99c] to-[#d17c33] px-3 py-1.5 text-[10px] uppercase tracking-[0.14em] text-[#361608] shadow-sm backdrop-blur">
+                Personalizable
+              </span>
+            ) : null}
+          </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-2 text-[10px] uppercase tracking-[0.1em] text-muted-strong">
-          <span className="flex items-center justify-center gap-1.5 rounded-lg border border-edge-soft bg-surface py-2.5">
+        <div className="glass mt-4 grid grid-cols-3 gap-2 text-[10px] uppercase tracking-[0.1em] text-muted-strong">
+          <span className="flex items-center justify-center gap-1.5 rounded-2xl py-2.5">
             <Sparkles size={13} className="text-gold" /> Handmade
           </span>
-          <span className="flex items-center justify-center gap-1.5 rounded-lg border border-edge-soft bg-surface py-2.5">
+          <span className="flex items-center justify-center gap-1.5 rounded-2xl py-2.5">
             <Truck size={13} className="text-gold" /> Nationwide
           </span>
-          <span className="flex items-center justify-center gap-1.5 rounded-lg border border-edge-soft bg-surface py-2.5">
+          <span className="flex items-center justify-center gap-1.5 rounded-2xl py-2.5">
             <ShieldCheck size={13} className="text-gold" /> Secure
           </span>
         </div>
@@ -94,7 +100,9 @@ export function ProductDetail({ product }: { product: Product }) {
           <span
             className={cn(
               "rounded-full px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em]",
-              soldOut ? "bg-[#26261F] text-white" : "bg-gold-pale text-forest-ink",
+              soldOut
+                ? "bg-[#1a0b04] text-cream"
+                : "border border-gold/30 bg-gold-pale text-forest-ink",
             )}
           >
             {soldOut ? "Sold out" : `${product.stock} in stock`}
@@ -115,10 +123,10 @@ export function ProductDetail({ product }: { product: Product }) {
                   onClick={() => setSize(option)}
                   aria-pressed={size === option}
                   className={cn(
-                    "rounded-full border px-4 py-2 text-xs transition",
+                    "rounded-full border px-4 py-2 text-xs transition duration-200",
                     size === option
-                      ? "border-forest-dark bg-forest-dark text-cream"
-                      : "border-edge bg-surface text-ink hover:border-gold hover:text-gold",
+                      ? "border-transparent bg-gradient-to-br from-[#f8c99c] to-[#d17c33] font-medium text-[#361608] shadow-[0_10px_22px_-14px_rgba(236,156,89,0.9)]"
+                      : "border-edge bg-surface/70 text-ink hover:border-gold hover:text-gold",
                   )}
                 >
                   {option}
@@ -178,7 +186,7 @@ export function ProductDetail({ product }: { product: Product }) {
             type="button"
             onClick={() => addToBag(false)}
             disabled={soldOut}
-            className="btn btn-forest flex-1"
+            className="btn btn-gold flex-1"
           >
             <ShoppingBag size={15} /> Add to Bag
           </button>
@@ -186,7 +194,7 @@ export function ProductDetail({ product }: { product: Product }) {
             type="button"
             onClick={() => addToBag(true)}
             disabled={soldOut}
-            className="btn btn-gold flex-1"
+            className="btn btn-forest flex-1"
           >
             Buy Now
           </button>

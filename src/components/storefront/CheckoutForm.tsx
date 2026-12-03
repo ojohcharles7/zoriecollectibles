@@ -51,12 +51,12 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
   if (items.length === 0) {
     return (
       <Container className="max-w-md py-20 text-center">
-        <span className="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-full bg-gold-pale text-gold">
+        <span className="icon-tile mx-auto mb-6 !h-16 !w-16 !rounded-2xl">
           <ShoppingBag size={26} />
         </span>
         <h1 className="serif text-3xl">Your bag is empty</h1>
         <p className="mt-2 text-sm text-muted">Add a piece to your bag before checking out.</p>
-        <Link href="/shop" className="btn btn-forest mt-6">
+        <Link href="/shop" className="btn btn-gold mt-6">
           Continue Shopping
         </Link>
       </Container>
@@ -141,8 +141,8 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
       </div>
 
       <div className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:gap-10">
-        <form onSubmit={submit} className="surface-card p-5 sm:p-7">
-          <div className="mb-6 rounded-xl border border-edge-soft p-4 sm:p-5">
+        <form onSubmit={submit} className="glass rounded-[28px] p-5 sm:p-7">
+          <div className="mb-6 rounded-[20px] border border-edge-soft bg-surface/45 p-4 sm:p-5">
             <div className="eyebrow mb-4">Delivery Information</div>
             <div className="mb-4 grid gap-4 sm:grid-cols-2">
               <div>
@@ -190,7 +190,7 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
           </div>
 
           <div className="eyebrow mb-3">Payment Method</div>
-          <div className="mb-6 rounded-xl border border-gold-light/50 bg-gold-pale/40 p-4 text-sm text-forest-ink">
+          <div className="mb-6 rounded-[20px] border border-gold-light/50 bg-gold-pale/45 p-4 text-sm text-forest-ink">
             <div className="flex items-center gap-2 font-medium">
               <Lock size={14} className="text-gold" /> Bank transfer via OPay
             </div>
@@ -230,7 +230,7 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
         </form>
 
         <aside className="md:sticky md:top-28 md:self-start">
-          <div className="surface-card p-5 sm:p-6">
+          <div className="glass rounded-[28px] p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between">
               <div className="eyebrow">Order Summary</div>
               <span className="text-xs text-muted">{items.length} items</span>
@@ -243,7 +243,7 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
                     alt={item.name}
                     width={48}
                     height={56}
-                    className="h-14 w-12 rounded-md border border-edge-soft object-cover"
+                    className="h-14 w-12 rounded-lg border border-edge-soft object-cover"
                     onError={(event) => fallbackImage(event.currentTarget, item.id)}
                   />
                   <div className="flex-1">
@@ -272,16 +272,16 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
               </div>
             </div>
             {OPAY.enabled ? (
-              <p className="mt-5 rounded-lg bg-surface-soft/70 px-3 py-2.5 text-[11px] leading-relaxed text-muted-strong">
+              <p className="mt-5 rounded-2xl bg-surface-soft/70 px-3 py-2.5 text-[11px] leading-relaxed text-muted-strong">
                 You will transfer {naira(total)} to {OPAY.accountName} ({OPAY.accountNumber}) after
                 placing the order.
               </p>
             ) : null}
           </div>
           <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[9px] uppercase tracking-[0.1em] text-muted-strong">
-            <span className="rounded-lg border border-edge-soft py-2.5">Handmade</span>
-            <span className="rounded-lg border border-edge-soft py-2.5">Tracked</span>
-            <span className="rounded-lg border border-edge-soft py-2.5">Gift-ready</span>
+            <span className="glass-soft rounded-2xl py-2.5">Handmade</span>
+            <span className="glass-soft rounded-2xl py-2.5">Tracked</span>
+            <span className="glass-soft rounded-2xl py-2.5">Gift-ready</span>
           </div>
         </aside>
       </div>

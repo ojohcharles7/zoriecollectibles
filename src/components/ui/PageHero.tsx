@@ -24,18 +24,20 @@ export function PageHero({
   className,
 }: Props) {
   return (
-    <section className={cn("relative overflow-hidden bg-forest-dark text-cream", className)}>
+    <section className={cn("hero-stage relative overflow-hidden text-cream", className)}>
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.22]"
-        style={{
-          background:
-            "radial-gradient(circle at 15% 20%, var(--gold) 0, transparent 40%), radial-gradient(circle at 88% 80%, var(--gold) 0, transparent 42%)",
-        }}
+        aria-hidden
+        className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[#ec9c59]/20 blur-3xl"
       />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-32 -left-24 h-80 w-80 rounded-full bg-[#8f3e01]/40 blur-3xl"
+      />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#ec9c59]/60 to-transparent" />
+
       <div
         className={cn(
-          "container-page relative py-12 sm:py-16",
+          "container-page relative py-14 sm:py-20",
           align === "center" ? "text-center" : "text-left",
         )}
       >
@@ -43,7 +45,7 @@ export function PageHero({
           <nav
             aria-label="Breadcrumb"
             className={cn(
-              "mb-6 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.16em] text-cream/55",
+              "mb-6 inline-flex flex-wrap items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-cream/60 backdrop-blur-md",
               align === "center" && "justify-center",
             )}
           >
@@ -51,9 +53,9 @@ export function PageHero({
               const last = index === breadcrumbs.length - 1;
               return (
                 <span key={`${crumb.label}-${index}`} className="flex items-center gap-1.5">
-                  {index > 0 ? <ChevronRight size={11} className="text-cream/35" /> : null}
+                  {index > 0 ? <ChevronRight size={11} className="text-cream/30" /> : null}
                   {crumb.href && !last ? (
-                    <Link href={crumb.href} className="hover:text-gold-light transition">
+                    <Link href={crumb.href} className="transition hover:text-gold-light">
                       {crumb.label}
                     </Link>
                   ) : (
@@ -69,7 +71,7 @@ export function PageHero({
           {eyebrow ? (
             <div
               className={cn(
-                "mb-3 flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-gold-light",
+                "mb-4 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.26em] text-gold-light",
                 align === "center" && "justify-center",
               )}
             >
@@ -77,11 +79,13 @@ export function PageHero({
               {eyebrow}
             </div>
           ) : null}
-          <h1 className="serif text-4xl leading-[1.05] sm:text-5xl">{title}</h1>
+          <h1 className="serif text-4xl leading-[1.02] tracking-tight sm:text-5xl lg:text-[3.4rem]">
+            {title}
+          </h1>
           {subtitle ? (
             <p
               className={cn(
-                "mt-4 text-sm leading-relaxed text-cream/75 sm:text-base",
+                "mt-5 text-sm leading-relaxed text-cream/70 sm:text-base",
                 align === "center" ? "mx-auto max-w-xl" : "max-w-2xl",
               )}
             >
@@ -91,7 +95,7 @@ export function PageHero({
           {actions ? (
             <div
               className={cn(
-                "mt-7 flex flex-wrap gap-3",
+                "mt-8 flex flex-wrap gap-3",
                 align === "center" && "justify-center",
               )}
             >

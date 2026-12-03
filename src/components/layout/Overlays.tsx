@@ -42,9 +42,9 @@ function DrawerHeader({
   onClose: () => void;
 }) {
   return (
-    <div className="flex items-start justify-between border-b border-edge-soft px-6 py-5">
+      <div className="flex items-start justify-between border-b border-edge-soft px-6 py-5">
       <div>
-        <h3 className="serif text-2xl leading-none">{title}</h3>
+        <h3 className="serif text-2xl leading-none text-forest-ink">{title}</h3>
         {subtitle ? (
           <div className="mt-2 flex items-center gap-2">
             <span className="bead !h-1.5 !w-1.5" />
@@ -55,7 +55,7 @@ function DrawerHeader({
       <button
         type="button"
         onClick={onClose}
-        className="flex h-8 w-8 items-center justify-center rounded-full border border-edge text-muted-strong transition hover:border-gold hover:text-gold"
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-edge bg-surface/60 text-muted-strong transition hover:-rotate-90 hover:border-gold hover:text-gold"
         aria-label="Close"
       >
         <X size={16} />
@@ -73,7 +73,7 @@ function ShippingProgress({
 }) {
   if (!delivery.deliveryEnabled) {
     return (
-      <div className="rounded-xl border border-edge-soft bg-surface-soft/60 px-4 py-3">
+      <div className="rounded-2xl border border-edge-soft bg-surface/55 px-4 py-3">
         <div className="flex items-center gap-2 text-[11px] text-forest-ink">
           <Truck size={14} className="text-gold" />
           <span>Delivery is on us — every order ships free</span>
@@ -87,7 +87,7 @@ function ShippingProgress({
   const progress = threshold > 0 ? Math.min(100, Math.round((subtotal / threshold) * 100)) : 100;
 
   return (
-    <div className="rounded-xl border border-edge-soft bg-surface-soft/60 px-4 py-3">
+    <div className="rounded-2xl border border-edge-soft bg-surface/55 px-4 py-3">
       <div className="flex items-center gap-2 text-[11px] text-muted-strong">
         <Truck size={14} className="text-gold" />
         {remaining > 0 ? (
@@ -101,7 +101,7 @@ function ShippingProgress({
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-edge-soft">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-gold-light to-gold transition-all duration-500"
+          className="h-full rounded-full bg-gradient-to-r from-[#f8c99c] via-[#ec9c59] to-[#d17c33] transition-all duration-500"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -149,14 +149,14 @@ function CartDrawer({ delivery }: { delivery: StoreDeliverySettings }) {
       <div className="flex-1 overflow-y-auto px-6 py-4">
         {items.length === 0 ? (
           <div className="flex flex-col items-center py-16 text-center">
-            <span className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-gold-pale text-gold">
+            <span className="icon-tile mb-5 !h-16 !w-16 !rounded-2xl">
               <ShoppingBag size={26} />
             </span>
             <p className="serif text-xl text-forest-ink">Your bag is empty</p>
             <p className="mt-1.5 max-w-[220px] text-sm text-muted-strong">
               Find a piece that speaks to your story.
             </p>
-            <Link href="/shop" onClick={closeAll} className="btn btn-forest btn-sm mt-6">
+            <Link href="/shop" onClick={closeAll} className="btn btn-gold btn-sm mt-6">
               Continue shopping
             </Link>
           </div>
@@ -171,7 +171,7 @@ function CartDrawer({ delivery }: { delivery: StoreDeliverySettings }) {
                     alt={item.name}
                     width={80}
                     height={96}
-                    className="h-24 w-20 flex-shrink-0 rounded-lg border border-edge-soft object-cover"
+                    className="h-24 w-20 flex-shrink-0 rounded-xl border border-edge-soft object-cover"
                     onError={(event) => fallbackImage(event.currentTarget, item.id)}
                   />
                   <div className="min-w-0 flex-1">
@@ -222,7 +222,7 @@ function CartDrawer({ delivery }: { delivery: StoreDeliverySettings }) {
         )}
       </div>
 
-      <div className="border-t border-edge-soft bg-surface px-6 py-5">
+      <div className="border-t border-edge-soft bg-surface/70 px-6 py-5 backdrop-blur">
         <div className="mb-1 flex items-end justify-between">
           <span className="text-xs uppercase tracking-wideish text-muted">Subtotal</span>
           <span className="serif text-2xl text-forest-ink">{naira(subtotal)}</span>
@@ -234,7 +234,7 @@ function CartDrawer({ delivery }: { delivery: StoreDeliverySettings }) {
           href="/checkout"
           onClick={closeAll}
           className={cn(
-            "btn btn-forest w-full",
+            "btn btn-gold w-full",
             items.length === 0 && "pointer-events-none opacity-50",
           )}
         >
@@ -273,14 +273,14 @@ function WishlistDrawer() {
       <div className="flex-1 overflow-y-auto px-6 py-4">
         {wished.length === 0 ? (
           <div className="flex flex-col items-center py-16 text-center">
-            <span className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-gold-pale text-gold">
+            <span className="icon-tile mb-5 !h-16 !w-16 !rounded-2xl">
               <Heart size={26} />
             </span>
             <p className="serif text-xl text-forest-ink">Nothing saved yet</p>
             <p className="mt-1.5 max-w-[220px] text-sm text-muted-strong">
               Tap the heart on any piece to keep it here.
             </p>
-            <Link href="/shop" onClick={closeAll} className="btn btn-forest btn-sm mt-6">
+            <Link href="/shop" onClick={closeAll} className="btn btn-gold btn-sm mt-6">
               Browse the collection
             </Link>
           </div>
@@ -293,7 +293,7 @@ function WishlistDrawer() {
                   alt={product.name}
                   width={80}
                   height={96}
-                  className="h-24 w-20 rounded-lg border border-edge-soft object-cover"
+                  className="h-24 w-20 rounded-xl border border-edge-soft object-cover"
                   onError={(event) => fallbackImage(event.currentTarget, product.id)}
                 />
               </Link>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search, X } from "lucide-react";
+import { ArrowRight, Search, Sparkles, X } from "lucide-react";
 import { CATEGORIES } from "@/lib/default-products";
 import { getProducts } from "@/lib/catalog";
 import { ProductCard } from "@/components/storefront/ProductCard";
@@ -80,61 +80,71 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
       />
 
       <Container className="py-10 sm:py-14">
-        <div className="grid gap-10 md:grid-cols-[210px_1fr] lg:gap-14">
+        <div className="grid gap-8 md:grid-cols-[232px_1fr] lg:gap-12">
           <aside className="hidden md:block">
-            <div className="sticky top-36">
-              <div className="mb-4 text-[10px] uppercase tracking-[0.18em] text-muted-strong">
-                Category
-              </div>
-              <ul className="space-y-1 text-sm">
-                <li>
-                  <Link
-                    href={buildHref({ cat: undefined })}
-                    className={
-                      activeCat === "All"
-                        ? "flex items-center justify-between border-l-2 border-gold pl-3 font-medium text-gold"
-                        : "flex items-center justify-between border-l-2 border-transparent pl-3 text-ink transition hover:border-gold/40 hover:text-gold"
-                    }
-                  >
-                    <span>All</span>
-                    <span className="text-xs text-muted">{products.length}</span>
-                  </Link>
-                </li>
-                {categoryCounts.map((category) => (
-                  <li key={category.name}>
+            <div className="sticky top-36 space-y-4">
+              <div className="glass rounded-[26px] p-3">
+                <div className="eyebrow px-3 pb-3 pt-2">Browse</div>
+                <ul className="space-y-0.5 text-sm">
+                  <li>
                     <Link
-                      href={buildHref({ cat: category.name })}
-                      className={
-                        activeCat === category.name
-                          ? "flex items-center justify-between border-l-2 border-gold pl-3 font-medium text-gold"
-                          : "flex items-center justify-between border-l-2 border-transparent pl-3 text-ink transition hover:border-gold/40 hover:text-gold"
-                      }
+                      href={buildHref({ cat: undefined })}
+                      data-active={activeCat === "All"}
+                      className="group flex items-center justify-between rounded-2xl px-3.5 py-2.5 transition data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#4a2410] data-[active=true]:to-[#361608] data-[active=true]:text-cream data-[active=false]:text-ink data-[active=false]:hover:bg-gold-pale/60"
                     >
-                      <span>{category.name}</span>
-                      <span className="text-xs text-muted">{category.count}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-50" />
+                        All pieces
+                      </span>
+                      <span className="text-xs opacity-70">{products.length}</span>
                     </Link>
                   </li>
-                ))}
-              </ul>
-              <div className="hr-gold my-6" />
-              <div className="rounded-2xl border border-edge bg-surface-soft/60 p-5">
-                <div className="eyebrow mb-2">Custom</div>
+                  {categoryCounts.map((category) => (
+                    <li key={category.name}>
+                      <Link
+                        href={buildHref({ cat: category.name })}
+                        data-active={activeCat === category.name}
+                        className="group flex items-center justify-between rounded-2xl px-3.5 py-2.5 transition data-[active=true]:bg-gradient-to-r data-[active=true]:from-[#4a2410] data-[active=true]:to-[#361608] data-[active=true]:text-cream data-[active=false]:text-ink data-[active=false]:hover:bg-gold-pale/60"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="h-1.5 w-1.5 rounded-full bg-current opacity-50" />
+                          {category.name}
+                        </span>
+                        <span className="text-xs opacity-70">{category.count}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="glass-soft relative overflow-hidden rounded-[26px] p-5">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-gold/25 blur-2xl"
+                />
+                <span className="icon-tile mb-4">
+                  <Sparkles size={17} />
+                </span>
+                <div className="eyebrow mb-1.5">Bespoke</div>
                 <p className="serif text-lg leading-snug text-forest-ink">
                   Need something special?
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-muted-strong">
                   Add a name or word to your own piece, handmade to order.
                 </p>
-                <Link href="/custom" className="btn btn-outline btn-xs mt-4">
-                  Customize a piece
+                <Link
+                  href="/custom"
+                  className="btn btn-outline btn-xs mt-4 inline-flex items-center gap-1.5"
+                >
+                  Customize <ArrowRight size={12} />
                 </Link>
               </div>
             </div>
           </aside>
 
           <div className="min-w-0">
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
+            <div className="glass mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[22px] p-3 pl-4">
+              <div className="flex items-center gap-2.5">
                 <ShopFilters
                   categories={categoryCounts}
                   total={products.length}
@@ -146,7 +156,9 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
                       Results for <b className="text-ink">“{params.q}”</b>
                     </span>
                   ) : (
-                    <span>{list.length} pieces</span>
+                    <span>
+                      <b className="text-ink">{list.length}</b> pieces
+                    </span>
                   )}
                 </div>
               </div>
@@ -157,18 +169,21 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
               <div className="mb-6 flex flex-wrap items-center gap-2">
                 <span className="text-[10px] uppercase tracking-[0.16em] text-muted">Filters</span>
                 {activeCat !== "All" ? (
-                  <Link href={buildHref({ cat: undefined })} className="chip !py-1 !text-[10px]">
+                  <Link href={buildHref({ cat: undefined })} className="chip !py-1.5 !text-[10px]">
                     {activeCat}
                     <X size={11} />
                   </Link>
                 ) : null}
                 {params.q ? (
-                  <Link href={buildHref({ q: undefined })} className="chip !py-1 !text-[10px]">
+                  <Link href={buildHref({ q: undefined })} className="chip !py-1.5 !text-[10px]">
                     “{params.q}”
                     <X size={11} />
                   </Link>
                 ) : null}
-                <Link href="/shop" className="text-[11px] text-muted underline underline-offset-2">
+                <Link
+                  href="/shop"
+                  className="text-[11px] text-muted underline underline-offset-2 transition hover:text-gold"
+                >
                   Clear all
                 </Link>
               </div>
@@ -183,15 +198,15 @@ export default async function ShopPage({ searchParams }: { searchParams: SearchP
                 ))}
               </div>
             ) : (
-              <div className="surface-card flex flex-col items-center px-6 py-20 text-center">
-                <span className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-gold-pale text-gold">
+              <div className="glass flex flex-col items-center rounded-[28px] px-6 py-20 text-center">
+                <span className="icon-tile mb-5 !h-16 !w-16 !rounded-2xl">
                   <Search size={24} />
                 </span>
                 <h2 className="serif text-2xl text-forest-ink">No pieces found</h2>
                 <p className="mt-2 max-w-sm text-sm text-muted-strong">
                   Try a different search or browse the full collection.
                 </p>
-                <Link href="/shop" className="btn btn-forest btn-sm mt-6">
+                <Link href="/shop" className="btn btn-gold btn-sm mt-6">
                   View all pieces
                 </Link>
               </div>

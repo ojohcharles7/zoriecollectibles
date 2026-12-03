@@ -73,7 +73,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
         aria-expanded={open}
         aria-label={`Theme: ${mode}`}
         title="Choose theme"
-        className="flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-gold-pale hover:text-gold"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-edge/70 bg-surface/55 text-ink transition duration-300 hover:-translate-y-0.5 hover:border-gold/60 hover:text-gold"
       >
         <CurrentIcon size={19} />
       </button>
@@ -82,7 +82,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
         <div
           role="menu"
           aria-label="Theme"
-          className="absolute right-0 top-full z-[90] mt-2 w-44 overflow-hidden rounded-xl border border-edge bg-surface p-1 shadow-xl"
+          className="glass-strong absolute right-0 top-full z-[90] mt-3 w-44 overflow-hidden rounded-2xl p-1.5 shadow-xl"
         >
           {OPTIONS.map(({ mode: option, label, icon: Icon }) => {
             const active = mode === option;

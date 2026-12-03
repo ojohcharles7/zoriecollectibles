@@ -58,7 +58,7 @@ export function ContactForm() {
           required
         />
       </Field>
-      <button className="btn btn-forest w-full" disabled={busy}>
+      <button className="btn btn-gold w-full" disabled={busy}>
         {busy ? "Sending…" : "Send Message"}
       </button>
     </form>

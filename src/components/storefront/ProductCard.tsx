@@ -48,12 +48,12 @@ export function ProductCard({ product }: { product: Product }) {
             onError={(event) => fallbackImage(event.currentTarget, product.id)}
           />
           {product.tags.includes("new") && !soldOut ? (
-            <span className="absolute left-3 top-3 z-[1] rounded-full bg-gold px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-white shadow-sm">
+            <span className="absolute left-3 top-3 z-[1] rounded-full border border-white/50 bg-gradient-to-br from-[#f8c99c] to-[#d17c33] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#361608] shadow-sm backdrop-blur">
               New
             </span>
           ) : null}
           {soldOut ? (
-            <span className="absolute left-3 top-3 z-[1] rounded-full bg-[#26261F] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-white">
+            <span className="absolute left-3 top-3 z-[1] rounded-full border border-white/15 bg-[#1a0b04]/85 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-cream backdrop-blur">
               Sold out
             </span>
           ) : null}
@@ -68,7 +68,7 @@ export function ProductCard({ product }: { product: Product }) {
           <Heart
             size={15}
             className="text-gold"
-            fill={inWish ? "#B8912F" : "none"}
+            fill={inWish ? "#EC9C59" : "none"}
             strokeWidth={1.6}
           />
         </button>
