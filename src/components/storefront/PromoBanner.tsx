@@ -27,11 +27,11 @@ const TRUST = [
 ] as const;
 
 const SNOWFLAKES = [
-  { className: "left-[7%] top-[12%] h-9 w-9", delay: "0s", color: "text-red-500/70" },
-  { className: "right-[9%] top-[8%] h-7 w-7", delay: "0.8s", color: "text-emerald-500/70" },
-  { className: "left-[15%] bottom-[14%] h-8 w-8", delay: "1.6s", color: "text-red-500/70" },
-  { className: "right-[17%] bottom-[18%] h-10 w-10", delay: "2.2s", color: "text-emerald-500/70" },
-  { className: "left-[45%] top-[5%] h-5 w-5", delay: "1.2s", color: "text-red-500/70" },
+  { className: "left-[7%] top-[12%] h-9 w-9", delay: "0s", color: "text-white/70" },
+  { className: "right-[9%] top-[8%] h-7 w-7", delay: "0.8s", color: "text-white/70" },
+  { className: "left-[15%] bottom-[14%] h-8 w-8", delay: "1.6s", color: "text-white/70" },
+  { className: "right-[17%] bottom-[18%] h-10 w-10", delay: "2.2s", color: "text-white/70" },
+  { className: "left-[45%] top-[5%] h-5 w-5", delay: "1.2s", color: "text-white/70" },
 ] as const;
 
 function useCountdown() {
