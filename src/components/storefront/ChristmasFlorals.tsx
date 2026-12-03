@@ -1,50 +1,78 @@
 /**
- * Hand-drawn Christmas florals (poinsettia and holly sprig) used as subtle
- * decorative accents. Rendered as SVG so they stay crisp at any size.
+ * Hand-drawn Christmas florals (a layered poinsettia and a holly sprig) used
+ * as decorative accents. Rendered as SVG so they stay crisp at any size.
  */
 
 function Poinsettia({ className }: { className?: string }) {
   const bracts = 5;
   return (
-    <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false" className={className}>
+    <svg viewBox="0 0 160 160" aria-hidden="true" focusable="false" className={className}>
       <defs>
-        <radialGradient id="zc-poinsettia-red" cx="50%" cy="42%" r="72%">
-          <stop offset="0%" stopColor="#e04635" />
-          <stop offset="60%" stopColor="#c12c22" />
-          <stop offset="100%" stopColor="#8f1b15" />
-        </radialGradient>
         <linearGradient id="zc-poinsettia-leaf" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#4a7a42" />
-          <stop offset="100%" stopColor="#2c4a2a" />
+          <stop offset="100%" stopColor="#234024" />
         </linearGradient>
+        <radialGradient id="zc-poinsettia-red" cx="50%" cy="40%" r="72%">
+          <stop offset="0%" stopColor="#e63b30" />
+          <stop offset="55%" stopColor="#bf2420" />
+          <stop offset="100%" stopColor="#8f1b15" />
+        </radialGradient>
+        <radialGradient id="zc-poinsettia-red-inner" cx="50%" cy="40%" r="72%">
+          <stop offset="0%" stopColor="#ef5140" />
+          <stop offset="100%" stopColor="#c12c22" />
+        </radialGradient>
+        <radialGradient id="zc-poinsettia-gold" cx="40%" cy="32%" r="75%">
+          <stop offset="0%" stopColor="#f6e3a4" />
+          <stop offset="55%" stopColor="#d9b95c" />
+          <stop offset="100%" stopColor="#b8912f" />
+        </radialGradient>
       </defs>
 
-      {/* green leaves behind */}
+      {/* green leaves peeking between the petals */}
       {Array.from({ length: bracts }).map((_, i) => (
         <path
           key={`leaf-${i}`}
-          d="M 60 55 C 71 42 72 21 60 9 C 48 21 49 42 60 55 Z"
+          d="M 80 74 C 93 58 94 30 80 12 C 66 30 67 58 80 74 Z"
           fill="url(#zc-poinsettia-leaf)"
-          transform={`rotate(${i * 72 + 36} 60 60)`}
+          transform={`rotate(${i * 72 + 36} 80 80)`}
         />
       ))}
 
-      {/* red bracts on top */}
+      {/* large outer bracts */}
       {Array.from({ length: bracts }).map((_, i) => (
         <path
-          key={`bract-${i}`}
-          d="M 60 53 C 68 40 69 23 60 14 C 51 23 52 40 60 53 Z"
+          key={`outer-${i}`}
+          d="M 80 70 C 90 56 91 36 80 22 C 69 36 70 56 80 70 Z"
           fill="url(#zc-poinsettia-red)"
           stroke="#7f1510"
           strokeOpacity="0.35"
           strokeWidth="1"
-          transform={`rotate(${i * 72} 60 60)`}
+          transform={`rotate(${i * 72} 80 80)`}
         />
       ))}
 
-      {/* gold centre */}
-      <circle cx="60" cy="60" r="8" fill="#d9b95c" stroke="#a27c24" strokeOpacity="0.5" strokeWidth="1" />
-      <circle cx="60" cy="60" r="3.2" fill="#f1d98a" />
+      {/* smaller inner bracts for a layered look */}
+      {Array.from({ length: bracts }).map((_, i) => (
+        <path
+          key={`inner-${i}`}
+          d="M 80 62 C 86 52 87 38 80 30 C 73 38 74 52 80 62 Z"
+          fill="url(#zc-poinsettia-red-inner)"
+          stroke="#8f1b15"
+          strokeOpacity="0.25"
+          strokeWidth="1"
+          transform={`rotate(${i * 72} 80 80)`}
+        />
+      ))}
+
+      {/* golden bead centre */}
+      <circle cx="80" cy="80" r="11" fill="url(#zc-poinsettia-gold)" stroke="#a27c24" strokeOpacity="0.5" strokeWidth="1" />
+      {Array.from({ length: 5 }).map((_, i) => {
+        const a = (i * 72 * Math.PI) / 180;
+        const x = 80 + 6.5 * Math.cos(a);
+        const y = 80 + 6.5 * Math.sin(a);
+        return <circle key={`bead-${i}`} cx={x} cy={y} r="2.4" fill="#f7e7b0" />;
+      })}
+      <circle cx="80" cy="80" r="4" fill="#f7e7b0" />
     </svg>
   );
 }

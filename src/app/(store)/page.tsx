@@ -158,6 +158,9 @@ export default async function HomePage() {
             <div className="absolute -right-2 top-5 rounded-full border border-gold/40 bg-forest-dark/80 px-4 py-2 text-[9px] uppercase tracking-[0.18em] text-cream backdrop-blur sm:-right-4">
               Small batch
             </div>
+            {christmas ? (
+              <Poinsettia className="animate-float pointer-events-none absolute -bottom-8 -right-4 z-10 h-28 w-28 sm:-right-7 sm:h-40 sm:w-40 lg:h-48 lg:w-48" />
+            ) : null}
           </div>
         </Container>
       </section>
