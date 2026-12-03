@@ -50,7 +50,7 @@ function useCountdown(target: Date) {
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [target]);
+  }, [target.getTime()]);
 
   const total = Math.max(0, remaining);
   return {
