@@ -173,61 +173,61 @@ export function OrderView({
             Transfer <b>{naira(order.total)}</b> to the OPay account below, then send your proof of payment:
           </p>
 
-          <div className="relative mb-4 overflow-hidden rounded-2xl bg-gradient-to-br from-[#1dcf9f] via-[#06a66c] to-[#046c47] p-5 text-white shadow-[0_18px_40px_-20px_rgba(6,166,108,0.85)]">
+          <div className="relative mb-4 flex aspect-[1.586/1] w-full max-w-[360px] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#1dcf9f] via-[#06a66c] to-[#046c47] p-4 text-white shadow-[0_18px_40px_-20px_rgba(6,166,108,0.85)] sm:p-5">
             <div
-              className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/15"
+              className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-white/15"
               aria-hidden
             />
             <div
-              className="pointer-events-none absolute -bottom-12 right-8 h-28 w-28 rounded-full bg-white/10"
+              className="pointer-events-none absolute -bottom-12 right-6 h-24 w-24 rounded-full bg-white/10"
               aria-hidden
             />
 
-            <div className="relative flex items-center justify-between gap-3">
+            <div className="relative flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-white text-[#06a66c] shadow-sm">
-                  <span className="h-3.5 w-3.5 rounded-full border-[3px] border-[#06a66c]" />
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-white text-[#06a66c] shadow-sm">
+                  <span className="h-3 w-3 rounded-full border-[2.5px] border-[#06a66c]" />
                 </span>
-                <span className="text-base font-bold tracking-tight">OPay</span>
+                <span className="text-sm font-bold tracking-tight sm:text-base">OPay</span>
               </div>
-              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/95 backdrop-blur-sm">
+              <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-white/95 backdrop-blur-sm">
                 Bank Transfer
               </span>
             </div>
 
-            <div className="relative mt-5">
-              <div className="text-[10px] uppercase tracking-[0.16em] text-white/75">
+            <div className="relative">
+              <div className="text-[9px] uppercase tracking-[0.16em] text-white/75">
                 Account Number
               </div>
-              <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-2xl font-bold tracking-[0.14em] tabular-nums sm:text-[1.65rem]">
+              <div className="mt-0.5 flex items-center justify-between gap-2">
+                <span className="font-mono text-xl font-bold tracking-[0.12em] tabular-nums sm:text-[1.35rem]">
                   {OPAY.accountNumber}
                 </span>
                 <button
                   type="button"
                   onClick={copyAccountNumber}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/30"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-white/30"
                 >
-                  {copied ? <Check size={13} /> : <Copy size={13} />}
+                  {copied ? <Check size={12} /> : <Copy size={12} />}
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
             </div>
 
-            <div className="relative mt-5 grid grid-cols-2 gap-3 border-t border-white/20 pt-3.5 text-xs sm:grid-cols-3">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.14em] text-white/75">
+            <div className="relative grid grid-cols-[1.4fr_0.7fr_1fr] gap-2 border-t border-white/20 pt-2.5 text-[11px] sm:text-xs">
+              <div className="min-w-0">
+                <div className="text-[9px] uppercase tracking-[0.12em] text-white/75">
                   Account Name
                 </div>
-                <div className="mt-0.5 font-semibold text-white">{OPAY.accountName}</div>
+                <div className="mt-0.5 truncate font-semibold text-white">{OPAY.accountName}</div>
               </div>
               <div>
-                <div className="text-[10px] uppercase tracking-[0.14em] text-white/75">Bank</div>
+                <div className="text-[9px] uppercase tracking-[0.12em] text-white/75">Bank</div>
                 <div className="mt-0.5 font-semibold text-white">OPay</div>
               </div>
-              <div className="col-span-2 sm:col-span-1 sm:text-right">
-                <div className="text-[10px] uppercase tracking-[0.14em] text-white/75">Amount</div>
-                <div className="mt-0.5 font-semibold text-white">{naira(order.total)}</div>
+              <div className="text-right">
+                <div className="text-[9px] uppercase tracking-[0.12em] text-white/75">Amount</div>
+                <div className="mt-0.5 font-semibold text-white tabular-nums">{naira(order.total)}</div>
               </div>
             </div>
           </div>
