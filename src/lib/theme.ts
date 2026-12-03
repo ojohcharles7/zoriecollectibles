@@ -2,7 +2,7 @@ export type ThemeMode = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
 export const THEME_STORAGE_KEY = "zorie_theme_mode";
-export const THEME_COLORS = { light: "#f7f1e6", dark: "#100e0b" } as const;
+export const THEME_COLORS = { light: "#fbf3ea", dark: "#080605" } as const;
 
 export function systemPrefersDark() {
   return (
