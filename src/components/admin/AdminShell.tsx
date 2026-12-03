@@ -72,7 +72,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 py-5 sm:py-10">
+    <div className="w-full max-w-[1920px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-10">
       <div className="flex items-center justify-between mb-4 md:mb-6 gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <button
