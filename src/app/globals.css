@@ -239,6 +239,15 @@ html[data-theme="dark"] .skeleton::after {
 .bead-row { display: flex; gap: 10px; align-items: center; }
 .bead { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); display: inline-block; }
 
+.animate-float {
+  animation: float-slow 6s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
 .btn {
   font-family: var(--font-sans);
   font-weight: 600;

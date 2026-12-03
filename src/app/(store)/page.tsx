@@ -14,6 +14,7 @@ import { getStoreSettings } from "@/lib/settings";
 import { PromoBanner } from "@/components/storefront/PromoBanner";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { TestimonialRotator } from "@/components/storefront/TestimonialRotator";
+import { FlowerAccent } from "@/components/storefront/FlowerAccent";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -127,6 +128,7 @@ export default async function HomePage() {
           </div>
 
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
+            <FlowerAccent className="absolute -top-7 -left-5 z-10 h-24 w-24 sm:-top-9 sm:-left-8 sm:h-32 sm:w-32 lg:h-40 lg:w-40" />
             <div
               className="absolute -inset-3 hidden rounded-[2.2rem] border border-gold/25 sm:block"
               aria-hidden
