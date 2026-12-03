@@ -26,6 +26,17 @@ export const STORE = {
   address: "Lagos, Nigeria",
 };
 
+/**
+ * Holiday sale banner copy. The `code` shown to customers must match an active
+ * code created in Admin → Discounts with percentage `pct`.
+ */
+export const PROMO = {
+  code: "HOLIDAY5",
+  pct: 5,
+  startLabel: "3rd December",
+  endLabel: "23rd December",
+};
+
 export const isSupabaseConfigured = Boolean(
   SUPABASE_URL &&
     SUPABASE_ANON_KEY &&

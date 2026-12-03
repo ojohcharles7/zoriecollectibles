@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { getProducts } from "@/lib/catalog";
 import { getStoreSettings } from "@/lib/settings";
+import { PromoBanner } from "@/components/storefront/PromoBanner";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { TestimonialRotator } from "@/components/storefront/TestimonialRotator";
 import { Container } from "@/components/ui/Container";
@@ -151,6 +152,8 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+
+      <PromoBanner />
 
       <div className="overflow-hidden border-y border-gold-light/40 bg-gold-pale py-3">
         <div className="marquee-track">
