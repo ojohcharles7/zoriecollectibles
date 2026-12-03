@@ -54,12 +54,6 @@ export function Header({
     <header className="storefront-only sticky top-0 z-50">
       <div className="bg-forest-dark text-cream/85">
         <div className="container-page flex h-9 items-center justify-center gap-3 overflow-hidden text-[9.5px] font-medium uppercase tracking-[0.2em] sm:text-[10px]">
-          <span className="hidden sm:inline">
-            {deliveryEnabled
-              ? `Free Lagos delivery from ${naira(freeDeliveryThreshold)}`
-              : "Free delivery on every order"}
-          </span>
-          <span className="bead hidden !h-1 !w-1 sm:inline-block" />
           <span>Handcrafted in Nigeria</span>
           <span className="bead !h-1 !w-1" />
           <span className="hidden sm:inline">Gift-ready packaging</span>
