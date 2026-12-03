@@ -15,6 +15,7 @@ import { PromoBanner } from "@/components/storefront/PromoBanner";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { TestimonialRotator } from "@/components/storefront/TestimonialRotator";
 import { Poinsettia, HollySprig } from "@/components/storefront/ChristmasFlorals";
+import { ChristmasTree } from "@/components/storefront/ChristmasTree";
 import { isChristmasSeason } from "@/lib/holiday";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -91,6 +92,9 @@ export default async function HomePage() {
           className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border border-gold/20"
           aria-hidden
         />
+        {christmas ? (
+          <ChristmasTree className="tree-sway pointer-events-none absolute -bottom-10 -left-4 z-0 h-44 w-auto opacity-90 sm:-bottom-12 sm:-left-7 sm:h-60 lg:h-64" />
+        ) : null}
         <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
           <div className="relative">
             {christmas ? (
@@ -158,6 +162,9 @@ export default async function HomePage() {
             <div className="absolute -right-2 top-5 rounded-full border border-gold/40 bg-forest-dark/80 px-4 py-2 text-[9px] uppercase tracking-[0.18em] text-cream backdrop-blur sm:-right-4">
               Small batch
             </div>
+            {christmas ? (
+              <ChristmasTree className="tree-sway pointer-events-none absolute -bottom-10 -right-5 z-10 h-44 w-auto sm:-bottom-12 sm:-right-7 sm:h-60 lg:h-64" />
+            ) : null}
           </div>
         </Container>
       </section>
