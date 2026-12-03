@@ -17,7 +17,6 @@ import {
 import { STORE } from "@/lib/config";
 import { DEFAULT_STORE_SETTINGS } from "@/lib/settings";
 import type { StoreSettings } from "@/lib/types";
-import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { BackToTop } from "./BackToTop";
 import { InstallApp } from "./InstallApp";
 
@@ -159,7 +158,7 @@ export function Footer({ settings = DEFAULT_STORE_SETTINGS }: { settings?: Store
           </div>
         </div>
 
-        <div className="grid gap-6 border-t border-cream/10 py-9 lg:grid-cols-[1fr_1fr_1fr_1.2fr] lg:gap-8">
+        <div className="grid gap-6 border-t border-cream/10 py-9 lg:grid-cols-3 lg:gap-8">
           {TRUST.map(([Icon, title, copy]) => (
             <div key={title} className="flex items-start gap-3">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-cream/15 bg-cream/[0.05] text-gold-light">
@@ -173,28 +172,6 @@ export function Footer({ settings = DEFAULT_STORE_SETTINGS }: { settings?: Store
               </div>
             </div>
           ))}
-
-          <div className="glass-dark rounded-2xl p-4 lg:col-span-1">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-gold-light">
-                The Zorie Letter
-              </span>
-              <span className="text-[8px] uppercase tracking-[0.14em] text-cream/40">
-                Early access
-              </span>
-            </div>
-            <NewsletterForm variant="compact" />
-            <p className="mt-2 text-[10px] leading-relaxed text-cream/40">
-              By subscribing you agree to our{" "}
-              <Link
-                href="/policies/privacy"
-                className="underline decoration-cream/25 underline-offset-2 transition hover:text-gold-light"
-              >
-                privacy policy
-              </Link>
-              .
-            </p>
-          </div>
         </div>
 
         <div className="flex flex-col items-center gap-3 border-t border-cream/10 py-4 text-[10px] tracking-[0.12em] text-cream/55 sm:flex-row sm:justify-between">
