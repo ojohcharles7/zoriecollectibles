@@ -261,12 +261,6 @@ export default async function HomePage() {
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>
-            <div className="glass-dark absolute bottom-4 left-4 rounded-2xl px-4 py-3 text-cream shadow-lg">
-              <div className="text-[9px] uppercase tracking-[0.2em] text-cream/55">
-                Personalised
-              </div>
-              <div className="serif text-base">Your name, your piece</div>
-            </div>
           </Reveal>
         </Container>
       </section>
