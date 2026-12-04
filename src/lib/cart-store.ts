@@ -51,12 +51,21 @@ export const useCart = create<CartState>()(
     (set, get) => ({
       items: [],
       add: ({ id, name, price, img, qty = 1, size = "", note = "" }) => {
-        const key = `${id}|${size}`;
-        const items = [...get().items];
+        const cleanNote = note.trim();
+        const key = cleanNote ? `${id}|${size}|${cleanNote}` : `${id}|${size}`;
+        const items = get().items;
         const existing = items.find((item) => item.key === key);
-        if (existing) existing.qty = Math.min(99, existing.qty + qty);
-        else items.push({ key, id, name, price, img, qty, size, note });
-        set({ items });
+        if (existing) {
+          set({
+            items: items.map((item) =>
+              item.key === key ? { ...item, qty: Math.min(99, item.qty + qty) } : item,
+            ),
+          });
+        } else {
+          set({
+            items: [...items, { key, id, name, price, img, qty: Math.max(1, Math.min(99, qty)), size, note: cleanNote }],
+          });
+        }
       },
       remove: (key) => set({ items: get().items.filter((item) => item.key !== key) }),
       setQty: (key, qty) =>
@@ -69,9 +78,12 @@ export const useCart = create<CartState>()(
       merge: (incoming) => {
         const items = [...get().items];
         clean(incoming).forEach((next) => {
-          const existing = items.find((item) => item.key === next.key);
-          if (existing) existing.qty = Math.max(existing.qty, next.qty);
-          else items.push(next);
+          const idx = items.findIndex((item) => item.key === next.key);
+          if (idx >= 0) {
+            items[idx] = { ...items[idx], qty: Math.max(items[idx].qty, next.qty) };
+          } else {
+            items.push(next);
+          }
         });
         set({ items });
       },
