@@ -37,6 +37,10 @@ function pad(value: number) {
   return String(value).padStart(2, "0");
 }
 
+// Shared treatment so the promo badge and the CTA button read as one set.
+const OFFER_PILL =
+  "relative inline-flex items-center gap-2 rounded-full border border-white/35 bg-gradient-to-r from-[#a94e08] via-[#d97b2c] to-[#ec9c59] px-5 py-2.5 text-sm font-bold uppercase tracking-[0.16em] text-[#1a0a04] ring-1 ring-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_0_22px_rgba(236,156,89,0.65),0_0_48px_rgba(236,156,89,0.3),0_10px_28px_-10px_rgba(236,156,89,0.8)] sm:text-base";
+
 export function HolidayOfferBanner() {
   const [timeLeft, setTimeLeft] = useState<TimeLeft | null>(null);
 
@@ -105,9 +109,17 @@ export function HolidayOfferBanner() {
                     <span className="relative inline-flex">
                       <span
                         aria-hidden
-                        className="pointer-events-none absolute -inset-1.5 rounded-full bg-gradient-to-r from-[#ffd9ad] via-[#ec9c59] to-[#ffb066] opacity-70 blur-md animate-pulse"
+                        className="pointer-events-none absolute -inset-2 rounded-full bg-[#ec9c59]/40 blur-md motion-safe:animate-ping motion-safe:[animation-duration:2.8s]"
                       />
-                      <span className="relative inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#a94e08] via-[#d97b2c] to-[#ec9c59] px-5 py-2.5 text-sm font-bold uppercase tracking-[0.16em] text-[#1a0a04] ring-1 ring-white/30 shadow-[0_0_22px_rgba(236,156,89,0.9),0_0_48px_rgba(236,156,89,0.5),0_10px_28px_-10px_rgba(236,156,89,0.8)] sm:text-base">
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute -inset-3 rounded-full bg-[#ec9c59]/25 blur-lg motion-safe:animate-ping motion-safe:[animation-delay:1.2s] motion-safe:[animation-duration:2.8s]"
+                      />
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-r from-[#ffd9ad] via-[#ec9c59] to-[#ffb066] opacity-80 blur-md animate-pulse"
+                      />
+                      <span className={OFFER_PILL}>
                         <Gift size={17} />
                         Up to 5% Off
                       </span>
@@ -142,7 +154,7 @@ export function HolidayOfferBanner() {
 
                   <Link
                     href="/shop"
-                    className="btn btn-gold mt-5 w-full justify-center"
+                    className={`btn mt-5 w-full justify-center transition-transform duration-300 hover:-translate-y-0.5 hover:brightness-105 ${OFFER_PILL}`}
                   >
                     Shop Now <ArrowRight size={15} />
                   </Link>
