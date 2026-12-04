@@ -42,15 +42,19 @@ export function ProfileCartSync() {
       if (!ready) return;
       clearTimeout(timer);
       timer = setTimeout(async () => {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (!user) return;
-        await supabase.from("user_profiles").upsert({
-          id: user.id,
-          cart: state.items,
-          updated_at: new Date().toISOString(),
-        });
+        try {
+          const {
+            data: { user },
+          } = await supabase.auth.getUser();
+          if (!user) return;
+          await supabase.from("user_profiles").upsert({
+            id: user.id,
+            cart: state.items,
+            updated_at: new Date().toISOString(),
+          });
+        } catch {
+          // ignore transient network or auth errors during background sync
+        }
       }, 900);
     });
 
