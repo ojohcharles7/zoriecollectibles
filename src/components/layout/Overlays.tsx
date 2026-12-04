@@ -18,11 +18,21 @@ export function Overlays({ delivery }: { delivery: StoreDeliverySettings }) {
   const cartOpen = useUI((s) => s.cartOpen);
   const wishlistOpen = useUI((s) => s.wishlistOpen);
   const closeAll = useUI((s) => s.closeAll);
+  const anyOpen = cartOpen || wishlistOpen;
+
+  useEffect(() => {
+    if (!anyOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [anyOpen]);
 
   return (
     <>
       <div
-        className={cn("overlay", (cartOpen || wishlistOpen) && "open")}
+        className={cn("overlay", anyOpen && "open")}
         onClick={closeAll}
         aria-hidden
       />
@@ -146,7 +156,7 @@ function CartDrawer({ delivery }: { delivery: StoreDeliverySettings }) {
         onClose={closeAll}
       />
 
-      <div className="flex-1 overflow-y-auto px-6 py-4">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-4">
         {items.length === 0 ? (
           <div className="flex flex-col items-center py-16 text-center">
             <span className="icon-tile mb-5 !h-16 !w-16 !rounded-2xl">
@@ -270,7 +280,7 @@ function WishlistDrawer() {
         subtitle={wished.length > 0 ? `${wished.length} saved` : "Your saved pieces"}
         onClose={closeAll}
       />
-      <div className="flex-1 overflow-y-auto px-6 py-4">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-4">
         {wished.length === 0 ? (
           <div className="flex flex-col items-center py-16 text-center">
             <span className="icon-tile mb-5 !h-16 !w-16 !rounded-2xl">
