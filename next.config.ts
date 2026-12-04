@@ -71,6 +71,12 @@ const nextConfig: NextConfig = {
     return [
       { source: "/(.*)", headers: securityHeaders },
       {
+        // Icon URLs are versioned (/icons/icon-512-v2.png), so a replaced icon
+        // ships under a new name and can be cached hard without going stale.
+        source: "/icons/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         // Browsers may keep a service worker script for up to 24h; never let
         // that hide a new worker version from clients.
         source: "/sw.js",
