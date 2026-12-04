@@ -2,12 +2,22 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { MapPin, MessageCircle, Phone, Plus, Save, Trash2, Truck } from "lucide-react";
+import { AlertTriangle, Lock, MapPin, MessageCircle, Phone, Plus, RotateCcw, Save, Trash2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { naira, phoneDigits } from "@/lib/format";
 import type { DeliveryMethod, StoreSettings } from "@/lib/types";
 
 type MethodDraft = { label: string; fee: string; enabled: boolean };
+type ResetTarget = "orders" | "discounts" | "subscribers" | "products" | "settings" | "all";
+
+const RESET_OPTIONS: { value: ResetTarget; label: string; description: string }[] = [
+  { value: "orders", label: "Orders", description: "Clear all order history and reset sales reports." },
+  { value: "discounts", label: "Discount Codes", description: "Remove all promo and discount codes." },
+  { value: "subscribers", label: "Newsletter Subscribers", description: "Clear all newsletter subscriber emails." },
+  { value: "products", label: "Products", description: "Remove all products from the store catalog." },
+  { value: "settings", label: "Store Settings", description: "Reset delivery and contact details to defaults." },
+  { value: "all", label: "All Store Data", description: "Clear orders, discounts, subscribers, products and reset settings." },
+];
 
 function toDrafts(methods: DeliveryMethod[]): MethodDraft[] {
   return methods.map((method) => ({
@@ -50,6 +60,9 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
   const [address, setAddress] = useState(settings.address);
   const [busy, setBusy] = useState(false);
   const [savingDelivery, setSavingDelivery] = useState(false);
+  const [resetTarget, setResetTarget] = useState<ResetTarget>("orders");
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetBusy, setResetBusy] = useState(false);
 
   const whatsappDigits = phoneDigits(whatsapp);
   const threshold = Number(freeThreshold) || 0;
@@ -378,6 +391,109 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
           </button>
         </div>
       </form>
+
+      <section className="stat-card mt-8 border-red-300/80 p-4 sm:p-6">
+        <div className="flex items-start gap-3 mb-5">
+          <span className="stat-icon shrink-0 bg-red-100 text-red-600">
+            <AlertTriangle size={20} />
+          </span>
+          <div>
+            <h3 className="text-base font-medium text-forest-ink">Reset Store Data</h3>
+            <p className="mt-1 text-xs text-muted-strong">
+              Clear a specific section of store data or start fresh. Your admin password is required
+              to confirm.
+            </p>
+          </div>
+        </div>
+
+        <form
+          onSubmit={async (event) => {
+            event.preventDefault();
+            const chosen = RESET_OPTIONS.find((option) => option.value === resetTarget);
+            if (!resetPassword.trim()) {
+              toast.error("Enter your admin password.");
+              return;
+            }
+            if (
+              !confirm(
+                `Reset ${chosen?.label || resetTarget}? ${chosen?.description || ""} This cannot be undone.`,
+              )
+            ) {
+              return;
+            }
+            setResetBusy(true);
+            try {
+              const response = await fetch("/api/admin/reset", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ target: resetTarget, password: resetPassword }),
+              });
+              const data = await response.json();
+              if (!response.ok) throw new Error(data?.error || "Could not reset store data.");
+              if (data.settings) applySettings(data.settings as StoreSettings);
+              setResetPassword("");
+              toast.success(data.message || "Store data reset.");
+              router.refresh();
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : "Could not reset store data.");
+            } finally {
+              setResetBusy(false);
+            }
+          }}
+          className="space-y-4"
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="reset-target">Data to reset</label>
+              <select
+                id="reset-target"
+                value={resetTarget}
+                onChange={(event) => setResetTarget(event.target.value as ResetTarget)}
+                disabled={resetBusy}
+              >
+                {RESET_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-[11px] text-muted-strong">
+                {RESET_OPTIONS.find((option) => option.value === resetTarget)?.description}
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="reset-password">
+                <span className="inline-flex items-center gap-1.5">
+                  <Lock size={12} /> Admin password
+                </span>
+              </label>
+              <input
+                id="reset-password"
+                type="password"
+                value={resetPassword}
+                onChange={(event) => setResetPassword(event.target.value)}
+                placeholder="Enter admin password to confirm"
+                autoComplete="current-password"
+                disabled={resetBusy}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-red-50/70 px-3.5 py-2.5 text-[11px] text-red-700">
+            <span>This permanently clears the selected data from your store database.</span>
+            <button
+              type="submit"
+              disabled={resetBusy || !resetPassword.trim()}
+              className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <RotateCcw size={13} />
+              {resetBusy ? "Resetting…" : "Reset Selected Data"}
+            </button>
+          </div>
+        </form>
+      </section>
     </>
   );
 }
