@@ -17,7 +17,7 @@ export function ProductCard({ product }: { product: Product }) {
   const ids = useWishlist((s) => s.ids);
   const hydrated = useHydrated();
   const inWish = hydrated && ids.includes(product.id);
-  const soldOut = product.stock === 0;
+  const soldOut = product.stock <= 0;
 
   function quickAdd() {
     add({
