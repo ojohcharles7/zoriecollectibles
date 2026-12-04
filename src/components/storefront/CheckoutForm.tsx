@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Check, Lock, ShoppingBag, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { useCart, cartSubtotal } from "@/lib/cart-store";
+import { useHydrated } from "@/lib/use-hydrated";
 import { deliveryFee, isHomeDelivery } from "@/lib/delivery";
 import { OPAY } from "@/lib/config";
 import { naira } from "@/lib/format";
@@ -22,6 +23,7 @@ type Props = {
 
 export function CheckoutForm({ user, profile, deliverySettings }: Props) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const items = useCart((s) => s.items);
   const clear = useCart((s) => s.clear);
   const enabledMethods = deliverySettings.deliveryMethods.filter((option) => option.enabled);
@@ -47,6 +49,15 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
   const homeDeliveryFree =
     !deliverySettings.deliveryEnabled || subtotal >= deliverySettings.freeDeliveryThreshold;
   const total = subtotal - discountAmount + delivery;
+
+  if (!hydrated) {
+    return (
+      <Container className="max-w-3xl py-16">
+        <div className="h-8 w-44 animate-pulse rounded-lg bg-surface-soft" />
+        <div className="mt-6 h-64 animate-pulse rounded-2xl bg-surface-soft" />
+      </Container>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -155,8 +166,10 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
               </div>
             </div>
             <div className="mb-4">
-              <label htmlFor="co-email">Email</label>
-              <input id="co-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" autoCapitalize="none" spellCheck={false} />
+              <label htmlFor="co-email">
+                Email <span className="text-muted">(Optional)</span>
+              </label>
+              <input id="co-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" autoComplete="email" autoCapitalize="none" spellCheck={false} />
             </div>
             <div className="mb-4">
               <label htmlFor="co-address">Delivery Address</label>

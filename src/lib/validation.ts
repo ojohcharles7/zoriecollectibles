@@ -4,6 +4,15 @@ import { phoneDigits } from "./format";
 
 export const emailSchema = z.string().trim().toLowerCase().email().max(200);
 
+export const optionalEmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(200)
+  .refine((value) => value === "" || emailSchema.safeParse(value).success, {
+    message: "Enter a valid email address.",
+  });
+
 export const contactSchema = z.object({
   name: z.string().trim().min(1).max(120),
   email: emailSchema,
@@ -21,7 +30,7 @@ export const checkoutSchema = z.object({
   customer: z.object({
     name: z.string().trim().min(1).max(120),
     phone: z.string().trim().min(5).max(40),
-    email: emailSchema,
+    email: optionalEmailSchema.optional().default(""),
     address: z.string().trim().min(3).max(300),
     city: z.string().trim().min(1).max(120),
     method: z.string().trim().min(1).max(60),
