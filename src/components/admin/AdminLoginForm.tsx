@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -45,7 +46,12 @@ export function AdminLoginForm({ forbidden }: { forbidden?: boolean }) {
     <div className="flex min-h-screen items-center justify-center bg-page px-6 py-12">
       <div className="w-full max-w-sm rounded-2xl border border-edge bg-surface p-7 shadow-sm">
         <div className="mb-6 text-center">
-          <span className="mx-auto mb-3 grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-cream ring-1 ring-gold/40">
+          <Link
+            href="/"
+            aria-label="Back to storefront"
+            title="Back to storefront"
+            className="mx-auto mb-3 grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-cream ring-1 ring-gold/40 transition hover:scale-105 hover:ring-gold"
+          >
             <Image
               src="/logo.png"
               alt="Zorie Collectibles"
@@ -53,7 +59,7 @@ export function AdminLoginForm({ forbidden }: { forbidden?: boolean }) {
               height={197}
               className="h-auto w-full p-1.5"
             />
-          </span>
+          </Link>
           <div className="serif text-2xl">Admin Sign In</div>
           <p className="mt-1 text-[11px] text-muted">Enter your password to open the dashboard.</p>
         </div>
