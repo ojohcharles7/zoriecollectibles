@@ -144,7 +144,7 @@ export function HolidayOfferBanner() {
                     href="/shop"
                     className="btn btn-gold mt-5 w-full justify-center"
                   >
-                    Shop Holiday Deals <ArrowRight size={15} />
+                    Shop Now <ArrowRight size={15} />
                   </Link>
                 </div>
               </div>
