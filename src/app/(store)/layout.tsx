@@ -13,10 +13,7 @@ export default async function StoreLayout({
   return (
     <div className="storefront">
       <LegacyHashRedirect />
-      <Header
-        deliveryEnabled={settings.deliveryEnabled}
-        freeDeliveryThreshold={settings.freeDeliveryThreshold}
-      />
+      <Header />
       <main id="app">{children}</main>
       <Footer settings={settings} />
       <WhatsAppFloat whatsapp={settings.whatsapp} />
