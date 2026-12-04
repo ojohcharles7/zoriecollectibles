@@ -328,7 +328,6 @@ html[data-theme="dark"] .skeleton::after {
   opacity: 0;
   transform: translateY(20px);
   animation: reveal-in 0.7s var(--ease-out-lux) forwards;
-  will-change: opacity, transform;
 }
 @keyframes reveal-in {
   to { opacity: 1; transform: translateY(0); }
@@ -338,6 +337,7 @@ html[data-theme="dark"] .skeleton::after {
   display: flex;
   width: max-content;
   animation: marquee-scroll 34s linear infinite;
+  will-change: transform;
 }
 .marquee-track:hover {
   animation-play-state: paused;
@@ -849,41 +849,39 @@ details summary::-webkit-details-marker { display: none; }
 }
 
 .storefront .glass {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.44));
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.62));
   border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
     0 24px 60px -38px rgba(54, 22, 8, 0.55);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
 }
 
 .storefront .glass-soft {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.24));
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.46));
   border: 1px solid rgba(255, 255, 255, 0.6);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
 }
 
 .storefront .glass-strong {
-  background: linear-gradient(150deg, rgba(255, 253, 250, 0.9), rgba(255, 248, 240, 0.7));
+  background: linear-gradient(150deg, rgba(255, 253, 250, 0.94), rgba(255, 248, 240, 0.82));
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     0 30px 70px -40px rgba(54, 22, 8, 0.6);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
 }
 
 .storefront .glass-dark {
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
   border: 1px solid rgba(255, 255, 255, 0.22);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 28px 70px -34px rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(130%);
+  -webkit-backdrop-filter: blur(10px) saturate(130%);
 }
 
 html[data-theme="dark"] .storefront .glass {
@@ -918,14 +916,12 @@ html[data-theme="dark"] .storefront .glass-strong {
 }
 
 .storefront .surface-card {
-  background: linear-gradient(160deg, rgb(var(--c-surface) / 0.94), rgb(var(--c-surface-soft) / 0.72));
+  background: linear-gradient(160deg, rgb(var(--c-surface) / 0.97), rgb(var(--c-surface-soft) / 0.86));
   border: 1px solid rgb(var(--c-edge));
   border-radius: 24px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.7),
     0 26px 60px -42px rgba(54, 22, 8, 0.5);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
 }
 
 html[data-theme="dark"] .storefront .surface-card {
@@ -954,15 +950,13 @@ html[data-theme="dark"] .storefront .surface-card {
 
 .storefront .chip {
   border: 1px solid rgb(var(--c-edge));
-  background: rgb(var(--c-surface) / 0.62);
+  background: rgb(var(--c-surface) / 0.86);
   color: rgb(var(--c-forest-ink));
   border-radius: 999px;
   padding: 0.5rem 1rem;
   font-weight: 500;
   letter-spacing: 0.1em;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease, transform 0.25s ease;
 }
 .storefront .chip:hover {
@@ -1075,12 +1069,10 @@ html[data-theme="dark"] .storefront .chip[data-active="true"] {
 }
 
 .storefront .btn-outline {
-  background: rgb(var(--c-surface) / 0.6);
+  background: rgb(var(--c-surface) / 0.82);
   border: 1px solid rgb(var(--c-edge));
   color: rgb(var(--c-forest-ink));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 .storefront .btn-outline:hover {
   border-color: rgba(236, 156, 89, 0.7);
@@ -1092,11 +1084,9 @@ html[data-theme="dark"] .storefront .chip[data-active="true"] {
 }
 
 .storefront .btn-outline-cream {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.28);
   color: #fbf3ea;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 .storefront .btn-outline-cream:hover {
   background: rgba(255, 255, 255, 0.16);
@@ -1167,8 +1157,6 @@ html[data-theme="dark"] .storefront .btn-forest {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.6),
     0 14px 30px -12px rgba(236, 156, 89, 0.9);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   transform: translateY(120%);
 }
@@ -1185,11 +1173,9 @@ html[data-theme="dark"] .storefront .btn-forest {
   right: 12px;
   width: 38px;
   height: 38px;
-  background: rgba(255, 253, 250, 0.78);
+  background: rgba(255, 253, 250, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.8);
   box-shadow: 0 10px 24px -12px rgba(54, 22, 8, 0.45);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 html[data-theme="dark"] .storefront .wish-heart {
   background: rgba(24, 21, 18, 0.72);
@@ -1224,14 +1210,12 @@ html[data-theme="dark"] .storefront .wish-heart {
 .storefront select,
 .storefront textarea {
   border: 1px solid rgb(var(--c-field) / 0.55);
-  background: rgb(var(--c-surface) / 0.72);
+  background: rgb(var(--c-surface) / 0.88);
   color: rgb(var(--c-ink));
   padding: 0.78rem 0.95rem;
   border-radius: 12px;
   box-shadow: inset 0 1px 2px rgba(54, 22, 8, 0.05);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 .storefront input:focus,
 .storefront select:focus,
@@ -1256,10 +1240,8 @@ html[data-theme="dark"] .storefront .wish-heart {
 .storefront .auth-field {
   border: 1px solid rgb(var(--c-field) / 0.5);
   border-radius: 14px;
-  background: rgb(var(--c-surface) / 0.62);
+  background: rgb(var(--c-surface) / 0.8);
   box-shadow: inset 0 1px 2px rgba(54, 22, 8, 0.05);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 .storefront .auth-field:focus-within {
   border-color: rgba(236, 156, 89, 0.95);
@@ -1301,8 +1283,8 @@ html[data-theme="dark"] .storefront .wish-heart {
   border-radius: 28px 0 0 28px;
   background: linear-gradient(165deg, rgb(var(--c-surface) / 0.97), rgb(var(--c-surface-soft) / 0.92));
   box-shadow: -30px 0 80px -30px rgba(54, 22, 8, 0.5);
-  backdrop-filter: blur(24px) saturate(150%);
-  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 html[data-theme="dark"] .storefront .drawer {
   border-left-color: rgba(236, 156, 89, 0.18);
@@ -1313,8 +1295,6 @@ html[data-theme="dark"] .storefront .overlay {
 }
 .storefront .overlay {
   background: rgba(30, 14, 6, 0.5);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 .storefront .modal-card {
   border-radius: 24px;
@@ -1405,19 +1385,29 @@ html[data-theme="dark"] .storefront .overlay {
 }
 
 @media (max-width: 767px) {
-  .storefront .glass,
-  .storefront .glass-soft,
-  .storefront .glass-strong,
-  .storefront .glass-dark,
-  .storefront .surface-card,
-  .storefront .btn-outline,
-  .storefront .btn-outline-cream {
-    backdrop-filter: blur(12px) saturate(130%);
-    -webkit-backdrop-filter: blur(12px) saturate(130%);
-  }
   .storefront .drawer {
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(130%);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+  }
+  /* Large blended/animated layers are the main source of scroll jank on
+     phones, so keep the hero texture and marquee cheap. */
+  .storefront .hero-stage::after {
+    display: none;
+  }
+  .marquee-track {
+    animation: none;
+    will-change: auto;
+  }
+  .marquee-fade {
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .marquee-fade::-webkit-scrollbar {
+    display: none;
   }
 }
 
