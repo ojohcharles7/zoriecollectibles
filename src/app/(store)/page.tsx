@@ -88,11 +88,21 @@ export default async function HomePage() {
         />
         <Container className="relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:py-24">
           <Reveal className="relative">
-            <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[10px] font-medium uppercase tracking-[0.24em] text-cream/85 backdrop-blur-md">
+            <div className="relative mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 pr-10 text-[10px] font-medium uppercase tracking-[0.24em] text-cream/85 backdrop-blur-md">
               <span className="bead" />
               <span className="bead !bg-cream" />
               <span className="bead" />
               <span className="ml-1">Handcrafted Bead Jewellery</span>
+              <span className="pointer-events-none absolute -right-8 -top-7 h-14 w-14 rotate-12 drop-shadow-[0_10px_18px_rgba(10,6,4,0.55)]">
+                <Image
+                  src="/images/christmas-star.png"
+                  alt=""
+                  width={360}
+                  height={352}
+                  aria-hidden
+                  className="animate-float h-full w-full object-contain"
+                />
+              </span>
             </div>
             <h1 className="serif text-[2.85rem] leading-[1.0] tracking-tight text-cream sm:text-6xl lg:text-[4.4rem]">
               Jewellery That
