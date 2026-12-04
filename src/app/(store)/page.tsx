@@ -15,6 +15,7 @@ import { getStoreSettings } from "@/lib/settings";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { TestimonialRotator } from "@/components/storefront/TestimonialRotator";
 import { ServiceRibbon } from "@/components/storefront/ServiceRibbon";
+import { HolidayOfferBanner } from "@/components/storefront/HolidayOfferBanner";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
@@ -169,6 +170,8 @@ export default async function HomePage() {
         deliveryEnabled={settings.deliveryEnabled}
         freeDeliveryThreshold={settings.freeDeliveryThreshold}
       />
+
+      <HolidayOfferBanner />
 
       <Container className="py-16 sm:py-20">
         <SectionHeading
