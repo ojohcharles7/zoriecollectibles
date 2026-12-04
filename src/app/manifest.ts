@@ -7,12 +7,13 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Zorie",
     description:
       "Handcrafted bead jewellery, gemstone bracelets and customized name pieces, made with care in Nigeria.",
+    id: "/",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#000000",
-    theme_color: "#000000",
+    background_color: "#fbf3ea",
+    theme_color: "#080605",
     icons: [
       {
         src: "/icons/icon-192.png",
