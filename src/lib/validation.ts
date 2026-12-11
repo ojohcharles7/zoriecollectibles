@@ -102,6 +102,7 @@ export const storeSettingsSchema = z.object({
     }),
   phone: z.string().trim().min(5).max(40),
   address: z.string().trim().min(3).max(200),
+  usdRate: z.coerce.number().positive().min(1).max(1_000_000),
 });
 
 export const statusSchema = z.object({

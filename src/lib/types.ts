@@ -78,6 +78,7 @@ export type StoreSettings = StoreDeliverySettings & {
   whatsapp: string;
   phone: string;
   address: string;
+  usdRate: number;
 };
 
 export type Subscriber = { email: string; created_at?: string };

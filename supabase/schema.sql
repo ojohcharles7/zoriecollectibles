@@ -61,6 +61,7 @@ create table if not exists public.store_settings (
     {"label": "Pickup — Port Harcourt", "fee": 5000, "enabled": true}
   ]'::jsonb,
   free_delivery_threshold integer not null default 50000,
+  usd_rate                numeric(12,2) not null default 1600,
   whatsapp                text not null default '2348169577178',
   phone                   text not null default '+234 816 957 7178',
   address                 text not null default 'Lagos, Nigeria',

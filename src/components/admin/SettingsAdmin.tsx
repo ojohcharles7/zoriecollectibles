@@ -2,9 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Lock, MapPin, MessageCircle, Phone, Plus, RotateCcw, Save, Trash2, Truck } from "lucide-react";
+import { AlertTriangle, DollarSign, Lock, MapPin, MessageCircle, Phone, Plus, RotateCcw, Save, Trash2, Truck } from "lucide-react";
 import { toast } from "sonner";
-import { naira, phoneDigits } from "@/lib/format";
+import { naira, phoneDigits, usd } from "@/lib/format";
 import type { DeliveryMethod, StoreSettings } from "@/lib/types";
 
 type MethodDraft = { label: string; fee: string; enabled: boolean };
@@ -58,6 +58,7 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
   const [whatsapp, setWhatsapp] = useState(settings.whatsapp);
   const [phone, setPhone] = useState(settings.phone);
   const [address, setAddress] = useState(settings.address);
+  const [usdRate, setUsdRate] = useState(String(settings.usdRate));
   const [busy, setBusy] = useState(false);
   const [savingDelivery, setSavingDelivery] = useState(false);
   const [resetTarget, setResetTarget] = useState<ResetTarget>("orders");
@@ -66,12 +67,14 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
 
   const whatsappDigits = phoneDigits(whatsapp);
   const threshold = Number(freeThreshold) || 0;
+  const previewUsd = usd(12_500, Number(usdRate));
   const deliveryMethods = fromDrafts(methods);
   const enabledMethods = deliveryMethods.filter((method) => method.enabled);
   const dirty =
     deliveryEnabled !== settings.deliveryEnabled ||
     JSON.stringify(deliveryMethods) !== JSON.stringify(settings.deliveryMethods) ||
     Number(freeThreshold) !== settings.freeDeliveryThreshold ||
+    Number(usdRate) !== settings.usdRate ||
     phoneDigits(whatsapp) !== settings.whatsapp ||
     phone !== settings.phone ||
     address !== settings.address;
@@ -83,6 +86,7 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
     setWhatsapp(next.whatsapp);
     setPhone(next.phone);
     setAddress(next.address);
+    setUsdRate(String(next.usdRate));
   }
 
   function updateMethod(index: number, patch: Partial<MethodDraft>) {
@@ -105,6 +109,11 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
     const invalid = validateMethods(fromDrafts(methods));
     if (invalid) throw new Error(invalid);
 
+    const rate = Number(usdRate);
+    if (!Number.isFinite(rate) || rate <= 0) {
+      throw new Error("Enter a valid Naira-per-dollar rate (greater than 0).");
+    }
+
     const response = await fetch("/api/admin/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -115,6 +124,7 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
         whatsapp,
         phone,
         address,
+        usdRate: rate,
       }),
     });
     const data = await response.json();
@@ -312,6 +322,50 @@ export function SettingsAdmin({ settings }: { settings: StoreSettings }) {
               </>
             ) : (
               <>Delivery is currently free on every order, regardless of method or order value.</>
+            )}
+          </div>
+        </section>
+
+        <section className="stat-card p-4 sm:p-6">
+          <div className="flex items-start gap-3 mb-5">
+            <span className="stat-icon shrink-0" style={{ background: "#e7f6ec", color: "#2f8a4f" }}>
+              <DollarSign size={20} />
+            </span>
+            <div>
+              <h3 className="text-base font-medium text-forest-ink">Currency Display</h3>
+              <p className="mt-1 text-xs text-muted-strong">
+                Show an approximate US-dollar value beside Naira prices for international
+                visitors. Orders are still charged in Naira.
+              </p>
+            </div>
+          </div>
+
+          <div className="max-w-xs">
+            <label htmlFor="settings-usd-rate">Naira per US dollar (₦ per $1)</label>
+            <input
+              id="settings-usd-rate"
+              type="number"
+              min={1}
+              step="0.01"
+              value={usdRate}
+              onChange={(event) => setUsdRate(event.target.value)}
+              inputMode="decimal"
+              placeholder="1600"
+              required
+            />
+            <p className="mt-1.5 text-[11px] text-muted">
+              Example: enter 1600 if $1 ≈ ₦1,600.
+            </p>
+          </div>
+
+          <div className="mt-4 rounded-lg bg-surface-soft/70 px-3 py-2.5 text-[11px] leading-relaxed text-muted-strong">
+            {previewUsd ? (
+              <>
+                International shoppers will see the dollar value next to every Naira price. For
+                example, {naira(12_500)} ≈ {previewUsd}.
+              </>
+            ) : (
+              <>Enter a rate above 0 to enable dollar pricing across the storefront.</>
             )}
           </div>
         </section>

@@ -98,6 +98,7 @@ export async function POST(request: Request) {
             whatsapp: DEFAULT_STORE_SETTINGS.whatsapp,
             phone: DEFAULT_STORE_SETTINGS.phone,
             address: DEFAULT_STORE_SETTINGS.address,
+            usd_rate: DEFAULT_STORE_SETTINGS.usdRate,
             updated_at: new Date().toISOString(),
           },
           { onConflict: "id" },

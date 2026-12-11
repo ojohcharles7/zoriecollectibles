@@ -28,6 +28,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   whatsapp: STORE.whatsapp,
   phone: STORE.phone,
   address: STORE.address,
+  usdRate: 1_600,
 };
 
 function numberOr(value: unknown, fallback: number) {
@@ -39,6 +40,13 @@ function numberOr(value: unknown, fallback: number) {
 function textOr(value: unknown, fallback: string) {
   const text = String(value ?? "").trim();
   return text || fallback;
+}
+
+// Positive money-like values that keep up to two decimals (e.g. an FX rate).
+function decimalOr(value: unknown, fallback: number) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed <= 0) return fallback;
+  return Math.round(parsed * 100) / 100;
 }
 
 function normalizeDeliveryMethods(value: unknown): DeliveryMethod[] {
@@ -96,6 +104,7 @@ export function normalizeStoreSettings(row?: Row | null): StoreSettings {
       DEFAULT_STORE_SETTINGS.whatsapp,
     phone: textOr(row.phone, DEFAULT_STORE_SETTINGS.phone),
     address: textOr(row.address, DEFAULT_STORE_SETTINGS.address),
+    usdRate: decimalOr(row.usd_rate, DEFAULT_STORE_SETTINGS.usdRate),
   };
 }
 

@@ -44,6 +44,7 @@ export async function PATCH(request: Request) {
         whatsapp: parsed.data.whatsapp,
         phone: parsed.data.phone,
         address: parsed.data.address,
+        usd_rate: parsed.data.usdRate,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "id" },
