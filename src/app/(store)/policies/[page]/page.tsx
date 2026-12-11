@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { POLICIES } from "@/lib/constants";
 import { getStoreSettings } from "@/lib/settings";
-import { naira } from "@/lib/format";
+import { naira, usd } from "@/lib/format";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 
@@ -27,11 +27,15 @@ export default async function PolicyPage({ params }: { params: Params }) {
   const settings = await getStoreSettings();
   const methodFees = settings.deliveryMethods
     .filter((method) => method.enabled)
-    .map((method) => `${method.label} ${naira(method.fee)}`)
+    .map((method) => {
+      const feeUsd = usd(method.fee, settings.usdRate);
+      return `${method.label} ${naira(method.fee)}${feeUsd ? ` (≈ ${feeUsd})` : ""}`;
+    })
     .join(", ");
+  const thresholdUsd = usd(settings.freeDeliveryThreshold, settings.usdRate);
   const freeDeliveryLine =
     settings.freeDeliveryThreshold > 0
-      ? ` Home delivery is free from ${naira(settings.freeDeliveryThreshold)}; pickup fees are always charged.`
+      ? ` Home delivery is free from ${naira(settings.freeDeliveryThreshold)}${thresholdUsd ? ` (≈ ${thresholdUsd})` : ""}; pickup fees are always charged.`
       : " Home delivery is free on every order; pickup fees are always charged.";
   const sections = policy.sections.map((section) => {
     if (page !== "shipping" || section.heading !== "Delivery") return section;

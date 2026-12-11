@@ -10,6 +10,7 @@ import { cartSubtotal, useCart } from "@/lib/cart-store";
 import { useWishlist } from "@/lib/wishlist-store";
 import { useProducts } from "@/lib/use-products";
 import { naira } from "@/lib/format";
+import { UsdPrice } from "@/components/providers/CurrencyProvider";
 import { fallbackImage } from "@/lib/image-fallback";
 import { cn } from "@/lib/utils";
 import type { StoreDeliverySettings } from "@/lib/types";
@@ -102,7 +103,8 @@ function ShippingProgress({
         <Truck size={14} className="text-gold" />
         {remaining > 0 ? (
           <span>
-            You&apos;re <b className="text-forest-ink">{naira(remaining)}</b> away from free Lagos
+            You&apos;re <b className="text-forest-ink">{naira(remaining)}</b>
+            <UsdPrice ngn={remaining} className="ml-1 text-[10px] text-muted" /> away from free Lagos
             delivery
           </span>
         ) : (
@@ -220,8 +222,14 @@ function CartDrawer({ delivery }: { delivery: StoreDeliverySettings }) {
                           <Plus size={13} />
                         </button>
                       </div>
-                      <div className="text-sm font-semibold tabular-nums text-forest-ink">
-                        {naira(item.price * item.qty)}
+                      <div className="text-right">
+                        <div className="text-sm font-semibold tabular-nums text-forest-ink">
+                          {naira(item.price * item.qty)}
+                        </div>
+                        <UsdPrice
+                          ngn={item.price * item.qty}
+                          className="block text-[11px] tabular-nums text-muted-strong"
+                        />
                       </div>
                     </div>
                   </div>
@@ -233,9 +241,15 @@ function CartDrawer({ delivery }: { delivery: StoreDeliverySettings }) {
       </div>
 
       <div className="border-t border-edge-soft bg-surface/70 px-6 py-5 backdrop-blur">
-        <div className="mb-1 flex items-end justify-between">
+        <div className="mb-1 flex items-end justify-between gap-3">
           <span className="text-xs uppercase tracking-wideish text-muted">Subtotal</span>
-          <span className="serif text-2xl text-forest-ink">{naira(subtotal)}</span>
+          <span className="text-right">
+            <span className="serif text-2xl text-forest-ink">{naira(subtotal)}</span>
+            <UsdPrice
+              ngn={subtotal}
+              className="block text-[11px] tabular-nums text-muted-strong"
+            />
+          </span>
         </div>
         <p className="mb-4 text-[11px] text-muted-strong">
           Delivery calculated at checkout · Secure transfer payment
@@ -315,7 +329,10 @@ function WishlistDrawer() {
                 >
                   {product.name}
                 </Link>
-                <div className="mt-1 text-sm text-gold">{naira(product.price)}</div>
+                <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-gold">
+                  <span>{naira(product.price)}</span>
+                  <UsdPrice ngn={product.price} className="text-[11px] font-normal text-muted-strong" />
+                </div>
                 <div className="mt-2 flex gap-3 text-xs">
                   <button
                     type="button"

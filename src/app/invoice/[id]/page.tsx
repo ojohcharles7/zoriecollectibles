@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminOrder } from "@/lib/admin-data";
 import { getStoreSettings } from "@/lib/settings";
-import { formatDate, naira } from "@/lib/format";
+import { formatDate, naira, usd } from "@/lib/format";
 import { STORE } from "@/lib/config";
 import { phonePrefill } from "@/lib/customer-auth";
 import { InvoiceActions } from "@/components/admin/InvoiceActions";
@@ -22,6 +22,7 @@ export default async function InvoicePage({ params }: { params: Params }) {
 
   const customer = order.customer || ({} as typeof order.customer);
   const customerPhone = phonePrefill(customer.phone);
+  const totalUsd = usd(order.total, settings.usdRate);
 
   return (
     <div className="max-w-lg mx-auto px-4 sm:px-0 py-10">
@@ -105,7 +106,7 @@ export default async function InvoicePage({ params }: { params: Params }) {
             <TotalRow label="Subtotal" value={naira(order.subtotal)} />
             <TotalRow label="Discount" value={order.discount ? `-${naira(order.discount)}` : "—"} />
             <TotalRow label="Delivery" value={Number(order.delivery) === 0 ? "Free" : naira(order.delivery)} />
-            <TotalRow label="Total" value={naira(order.total)} strong />
+            <TotalRow label="Total" value={totalUsd ? `${naira(order.total)} (≈ ${totalUsd})` : naira(order.total)} strong />
             <TotalRow label="Payment" value={order.paymethod || "OPay"} muted />
           </div>
         </div>

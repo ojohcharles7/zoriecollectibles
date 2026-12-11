@@ -10,7 +10,8 @@ import { useCart, cartSubtotal } from "@/lib/cart-store";
 import { useHydrated } from "@/lib/use-hydrated";
 import { deliveryFee, isHomeDelivery } from "@/lib/delivery";
 import { OPAY } from "@/lib/config";
-import { naira } from "@/lib/format";
+import { naira, usd } from "@/lib/format";
+import { UsdPrice, useUsdRate } from "@/components/providers/CurrencyProvider";
 import { fallbackImage } from "@/lib/image-fallback";
 import type { Discount, StoreDeliverySettings } from "@/lib/types";
 import { Container } from "@/components/ui/Container";
@@ -21,9 +22,20 @@ type Props = {
   deliverySettings: StoreDeliverySettings;
 };
 
+function Amount({ ngn, prefix = "" }: { ngn: number; prefix?: string }) {
+  return (
+    <span className="tabular-nums">
+      {prefix}
+      {naira(ngn)}
+      <UsdPrice ngn={ngn} className="ml-1.5 text-[11px] font-normal text-muted" />
+    </span>
+  );
+}
+
 export function CheckoutForm({ user, profile, deliverySettings }: Props) {
   const router = useRouter();
   const hydrated = useHydrated();
+  const usdRate = useUsdRate();
   const items = useCart((s) => s.items);
   const clear = useCart((s) => s.clear);
   const enabledMethods = deliverySettings.deliveryMethods.filter((option) => option.enabled);
@@ -184,16 +196,19 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
                 <label htmlFor="co-method">Delivery Method</label>
                 <select id="co-method" value={method} onChange={(e) => setMethod(e.target.value)}>
                   {enabledMethods.length ? (
-                    enabledMethods.map((option) => (
-                      <option key={option.label} value={option.label}>
-                        {option.label} —{" "}
-                        {option.fee <= 0 ||
+                    enabledMethods.map((option) => {
+                      const feeUsd = usd(option.fee, usdRate);
+                      const free =
+                        option.fee <= 0 ||
                         !deliverySettings.deliveryEnabled ||
-                        (isHomeDelivery(option.label) && homeDeliveryFree)
-                          ? "Free"
-                          : naira(option.fee)}
-                      </option>
-                    ))
+                        (isHomeDelivery(option.label) && homeDeliveryFree);
+                      return (
+                        <option key={option.label} value={option.label}>
+                          {option.label} —{" "}
+                          {free ? "Free" : `${naira(option.fee)}${feeUsd ? ` (≈ ${feeUsd})` : ""}`}
+                        </option>
+                      );
+                    })
                   ) : (
                     <option value="">No delivery methods available</option>
                   )}
@@ -209,7 +224,8 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-forest-ink/75">
               You&apos;ll see the account details after placing your order. Send your proof of
-              payment to confirm.
+              payment to confirm. Amounts are charged in Naira (₦); the US-dollar figure is an
+              approximate guide.
             </p>
           </div>
 
@@ -265,28 +281,30 @@ export function CheckoutForm({ user, profile, deliverySettings }: Props) {
                       {item.size || ""} · Qty {item.qty}
                     </div>
                   </div>
-                  <div className="tabular-nums">{naira(item.price * item.qty)}</div>
+                  <div className="text-right">
+                    <Amount ngn={item.price * item.qty} />
+                  </div>
                 </div>
               ))}
             </div>
             <div className="hr-gold mb-4" />
             <div className="space-y-2 text-sm">
-              <div className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{naira(subtotal)}</span></div>
-              <div className="flex justify-between"><span>Discount</span><span className="tabular-nums">{discountAmount ? `-${naira(discountAmount)}` : "—"}</span></div>
+              <div className="flex justify-between"><span>Subtotal</span><Amount ngn={subtotal} /></div>
+              <div className="flex justify-between"><span>Discount</span>{discountAmount ? <Amount ngn={discountAmount} prefix="-" /> : <span className="tabular-nums">—</span>}</div>
               <div className="flex justify-between">
                 <span className="flex items-center gap-1.5">
                   Delivery <Truck size={12} className="text-gold" />
                 </span>
-                <span className="tabular-nums">{delivery === 0 ? "Free" : naira(delivery)}</span>
+                {delivery === 0 ? <span className="tabular-nums">Free</span> : <Amount ngn={delivery} />}
               </div>
               <div className="flex justify-between border-t border-edge-soft pt-2 text-base font-medium">
                 <span>Total</span>
-                <span className="tabular-nums">{naira(total)}</span>
+                <Amount ngn={total} />
               </div>
             </div>
             {OPAY.enabled ? (
               <p className="mt-5 rounded-2xl bg-surface-soft/70 px-3 py-2.5 text-[11px] leading-relaxed text-muted-strong">
-                You will transfer {naira(total)} to {OPAY.accountName} ({OPAY.accountNumber}) after
+                You will transfer {naira(total)} <UsdPrice ngn={total} /> to {OPAY.accountName} ({OPAY.accountNumber}) after
                 placing the order.
               </p>
             ) : null}

@@ -169,6 +169,7 @@ export default async function HomePage() {
       <ServiceRibbon
         deliveryEnabled={settings.deliveryEnabled}
         freeDeliveryThreshold={settings.freeDeliveryThreshold}
+        usdRate={settings.usdRate}
       />
 
       <HolidayOfferBanner />

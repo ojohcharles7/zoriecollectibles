@@ -8,6 +8,7 @@ import { getBrowserClient } from "@/lib/supabase/client";
 import { useOrderUpdates } from "@/lib/use-order-updates";
 import type { Order } from "@/lib/types";
 import { formatDate, naira } from "@/lib/format";
+import { UsdPrice } from "@/components/providers/CurrencyProvider";
 import { OPAY, STORE } from "@/lib/config";
 import { phonePrefill } from "@/lib/customer-auth";
 import { Container } from "@/components/ui/Container";
@@ -170,7 +171,7 @@ export function OrderView({
         <div className="mb-6 rounded-[26px] border border-[#1dcf9f]/35 bg-[#1dcf9f]/[0.07] p-5">
           <div className="mb-1 font-semibold text-forest-ink">Complete your OPay transfer</div>
           <p className="mb-4 text-sm text-muted-strong">
-            Transfer <b>{naira(order.total)}</b> to the OPay account below, then send your proof of payment:
+            Transfer <b>{naira(order.total)}</b> <UsdPrice ngn={order.total} /> to the OPay account below, then send your proof of payment:
           </p>
 
           <div className="relative mb-4 flex aspect-[1.586/1] w-full max-w-[360px] flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#1dcf9f] via-[#06a66c] to-[#046c47] p-4 text-white shadow-[0_18px_40px_-20px_rgba(6,166,108,0.85)] sm:p-5">
@@ -228,6 +229,7 @@ export function OrderView({
               <div className="text-right">
                 <div className="text-[8px] uppercase tracking-[0.12em] text-white/75">Amount</div>
                 <div className="mt-0.5 font-semibold text-white tabular-nums">{naira(order.total)}</div>
+                <UsdPrice ngn={order.total} className="block text-[9px] font-normal text-white/80 tabular-nums" />
               </div>
             </div>
           </div>
@@ -272,16 +274,19 @@ export function OrderView({
                   {item.note ? <span className="text-muted-strong text-xs italic"> &quot;{item.note}&quot;</span> : null}
                 </td>
                 <td className="py-2">{item.qty}</td>
-                <td className="py-2 text-right">{naira(item.lineTotal)}</td>
+                <td className="py-2 text-right">
+                  {naira(item.lineTotal)}
+                  <UsdPrice ngn={item.lineTotal} className="block text-[11px] text-muted-strong" />
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
         <div className="space-y-1 text-sm">
-          <div className="flex justify-between"><span>Subtotal</span><span>{naira(order.subtotal)}</span></div>
-          <div className="flex justify-between"><span>Discount</span><span>{order.discount ? `-${naira(order.discount)}` : "—"}</span></div>
-          <div className="flex justify-between"><span>Delivery</span><span>{Number(order.delivery) === 0 ? "Free" : naira(order.delivery)}</span></div>
-          <div className="flex justify-between font-medium text-base border-t border-edge-soft pt-2"><span>Total</span><span>{naira(order.total)}</span></div>
+          <div className="flex justify-between"><span>Subtotal</span><span>{naira(order.subtotal)} <UsdPrice ngn={order.subtotal} className="text-[11px] text-muted-strong" /></span></div>
+          <div className="flex justify-between"><span>Discount</span><span>{order.discount ? <>-{naira(order.discount)} <UsdPrice ngn={order.discount} className="text-[11px] text-muted-strong" /></> : "—"}</span></div>
+          <div className="flex justify-between"><span>Delivery</span><span>{Number(order.delivery) === 0 ? "Free" : <>{naira(order.delivery)} <UsdPrice ngn={order.delivery} className="text-[11px] text-muted-strong" /></>}</span></div>
+          <div className="flex justify-between font-medium text-base border-t border-edge-soft pt-2"><span>Total</span><span>{naira(order.total)} <UsdPrice ngn={order.total} className="text-[11px] font-normal text-muted-strong" /></span></div>
         </div>
         <div className="mt-5 pt-4 border-t border-edge-soft text-sm text-muted-strong">
           <div>Deliver to: {customer.name}{customerPhone ? ` · ${customerPhone}` : ""}</div>

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { PackageSearch } from "lucide-react";
 import type { Order } from "@/lib/types";
 import { formatDate, naira } from "@/lib/format";
+import { UsdPrice } from "@/components/providers/CurrencyProvider";
 import { Field } from "@/components/ui/Field";
 
 export function TrackOrderForm() {
@@ -97,13 +98,19 @@ export function TrackOrderForm() {
                     {item.qty} × {item.name}
                     {item.size ? <span className="text-muted"> ({item.size})</span> : null}
                   </span>
-                  <span className="tabular-nums text-muted-strong">{naira(item.lineTotal)}</span>
+                  <span className="text-right">
+                    <span className="tabular-nums text-muted-strong">{naira(item.lineTotal)}</span>
+                    <UsdPrice ngn={item.lineTotal} className="block text-[11px] text-muted" />
+                  </span>
                 </div>
               ))}
             </div>
             <div className="mt-3 flex items-center justify-between border-t border-edge-soft pt-3 text-sm font-medium">
               <span>Total</span>
-              <span className="serif text-lg text-forest-ink">{naira(order.total)}</span>
+              <span className="text-right">
+                <span className="serif block text-lg text-forest-ink">{naira(order.total)}</span>
+                <UsdPrice ngn={order.total} className="block text-[11px] text-muted" />
+              </span>
             </div>
           </div>
         </div>

@@ -10,6 +10,7 @@ import type { Product } from "@/lib/types";
 import { useCart } from "@/lib/cart-store";
 import { useWishlist } from "@/lib/wishlist-store";
 import { naira } from "@/lib/format";
+import { UsdPrice } from "@/components/providers/CurrencyProvider";
 import { cn } from "@/lib/utils";
 import { fallbackImage } from "@/lib/image-fallback";
 import { Accordion } from "@/components/ui/Accordion";
@@ -95,8 +96,9 @@ export function ProductDetail({ product }: { product: Product }) {
           {product.cat}
         </div>
         <h1 className="serif text-3xl leading-tight sm:text-4xl">{product.name}</h1>
-        <div className="mt-3 flex items-center gap-3">
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <span className="serif text-2xl text-gold">{naira(product.price)}</span>
+          <UsdPrice ngn={product.price} className="text-sm text-muted-strong" />
           <span
             className={cn(
               "rounded-full px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em]",

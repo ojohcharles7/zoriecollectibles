@@ -3,6 +3,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloat } from "@/components/layout/WhatsAppFloat";
 import { Overlays } from "@/components/layout/Overlays";
+import { CurrencyProvider } from "@/components/providers/CurrencyProvider";
 import { getStoreSettings } from "@/lib/settings";
 
 export default async function StoreLayout({
@@ -12,12 +13,14 @@ export default async function StoreLayout({
 
   return (
     <div className="storefront">
-      <LegacyHashRedirect />
-      <Header />
-      <main id="app">{children}</main>
-      <Footer settings={settings} />
-      <WhatsAppFloat whatsapp={settings.whatsapp} />
-      <Overlays delivery={settings} />
+      <CurrencyProvider usdRate={settings.usdRate}>
+        <LegacyHashRedirect />
+        <Header />
+        <main id="app">{children}</main>
+        <Footer settings={settings} />
+        <WhatsAppFloat whatsapp={settings.whatsapp} />
+        <Overlays delivery={settings} />
+      </CurrencyProvider>
     </div>
   );
 }

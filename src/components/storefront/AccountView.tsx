@@ -9,6 +9,7 @@ import { getBrowserClient } from "@/lib/supabase/client";
 import { useOrderUpdates } from "@/lib/use-order-updates";
 import type { Order } from "@/lib/types";
 import { formatDate, naira } from "@/lib/format";
+import { UsdPrice } from "@/components/providers/CurrencyProvider";
 import { formatPhone } from "@/lib/customer-auth";
 import { Container } from "@/components/ui/Container";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -130,7 +131,10 @@ export function AccountView({
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-edge-soft pt-3">
                 <span className="text-xs text-muted">OPay / Bank transfer</span>
                 <span className="flex items-center gap-2">
-                  <span className="serif text-lg text-forest-ink">{naira(order.total)}</span>
+                  <span className="text-right">
+                    <span className="serif block text-lg text-forest-ink">{naira(order.total)}</span>
+                    <UsdPrice ngn={order.total} className="block text-[11px] text-muted" />
+                  </span>
                   <ArrowRight size={14} className="text-muted transition group-hover:translate-x-0.5 group-hover:text-gold" />
                 </span>
               </div>

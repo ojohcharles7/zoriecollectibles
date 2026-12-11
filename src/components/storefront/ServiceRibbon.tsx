@@ -1,15 +1,18 @@
 import { Gift, ShieldCheck, Sparkles, Truck } from "lucide-react";
-import { naira } from "@/lib/format";
+import { naira, usd } from "@/lib/format";
 
 export function ServiceRibbon({
   deliveryEnabled = true,
   freeDeliveryThreshold = 50_000,
+  usdRate = 0,
 }: {
   deliveryEnabled?: boolean;
   freeDeliveryThreshold?: number;
+  usdRate?: number;
 }) {
+  const thresholdUsd = usd(freeDeliveryThreshold, usdRate);
   const items = [
-    { icon: Truck, label: deliveryEnabled ? `Free Lagos delivery over ${naira(freeDeliveryThreshold)}` : "Free delivery on every order" },
+    { icon: Truck, label: deliveryEnabled ? `Free Lagos delivery over ${naira(freeDeliveryThreshold)}${thresholdUsd ? ` (≈ ${thresholdUsd})` : ""}` : "Free delivery on every order" },
     { icon: Sparkles, label: "Handcrafted in small batches" },
     { icon: Gift, label: "Gift-ready packaging" },
     { icon: ShieldCheck, label: "Secure payment & order tracking" },

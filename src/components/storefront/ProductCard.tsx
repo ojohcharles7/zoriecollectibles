@@ -9,6 +9,7 @@ import { useCart } from "@/lib/cart-store";
 import { useWishlist } from "@/lib/wishlist-store";
 import { useHydrated } from "@/lib/use-hydrated";
 import { naira } from "@/lib/format";
+import { UsdPrice } from "@/components/providers/CurrencyProvider";
 import { fallbackImage } from "@/lib/image-fallback";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -85,7 +86,10 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="serif mt-0.5 text-lg leading-snug text-ink transition group-hover:text-gold">
           {product.name}
         </div>
-        <div className="mt-1 text-sm text-gold">{naira(product.price)}</div>
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-gold">
+          <span>{naira(product.price)}</span>
+          <UsdPrice ngn={product.price} className="text-[11px] font-normal text-muted-strong" />
+        </div>
       </Link>
     </div>
   );
